@@ -1,8 +1,8 @@
 #version 300 es
 precision highp float;
 
-out vec4 fragmentColor;
-out vec4 mini;
+layout(location = 0) out vec4 fragmentColor;
+layout(location = 1) out vec4 fragmentColor1;
 
 in vec4 rayDir;
 in vec2 texCoord;
@@ -33,6 +33,7 @@ void main(void) {
         1
    );
 
-  //fragmentColor = texture(material.rawTexture, tex);
+  fragmentColor = minP;
+  fragmentColor1 = maxP;
   //fragmentColor = vec4(1.0,0,0,1.0);
 }

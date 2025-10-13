@@ -25,13 +25,14 @@ class Scene (
   val quadGeometry = TexturedQuadGeometry(gl)
   val flipQuadGeometry = FlipQuadGeometry(gl)
   val fsRoll = Shader(gl,GL.FRAGMENT_SHADER, "roll-fs.glsl")
-  val fsMinMax = Shader(gl,GL.FRAGMENT_SHADER, "minmax_horiz-fs.glsl")
+  val fsHorizontMinMax = Shader(gl,GL.FRAGMENT_SHADER, "minmax_horiz-fs.glsl")
+  //val fsVerticMinMax = Shader(gl,GL.FRAGMENT_SHADER, "minmax_vertic-fs.glsl")
 
   val postProcRollProgram = Program(gl,vsQuad,fsRoll)
   val postProcRollMaterial = Material(postProcRollProgram)
   val postProcRollMesh = Mesh(postProcRollMaterial, flipQuadGeometry)
 
-  val horizontMinMaxProgram = Program(gl,vsQuad,fsMinMax)
+  val horizontMinMaxProgram = Program(gl,vsQuad,fsHorizontMinMax)
   val horizontMaterial = Material(horizontMinMaxProgram)
   val postProcMeshMin = Mesh(horizontMaterial,flipQuadGeometry)
   val postProcMeshMax = Mesh(horizontMaterial,flipQuadGeometry)
@@ -115,7 +116,6 @@ class Scene (
 
     minmaxFramebuffer = Framebuffer(gl, 2, canvas.width,canvas.height)
 
-    postProcRollMaterial["rawTexture"]?.set(postProcFramebuffer.targets[0] )
     // LABTODO: fameBufferCube
   }
 
@@ -124,6 +124,7 @@ class Scene (
   @Suppress("UNUSED_PARAMETER")
   fun update(gl : WebGL2RenderingContext, keysPressed : Set<String>, timeStamp : Double) {
     postProcFramebuffer.bind(gl)
+    postProcRollMaterial["rawTexture"]?.set(postProcFramebuffer.targets[0] )
 
     val timeAtThisFrame = Date().getTime() 
     val dt = (timeAtThisFrame - timeAtLastFrame).toFloat() / 1000.0f
