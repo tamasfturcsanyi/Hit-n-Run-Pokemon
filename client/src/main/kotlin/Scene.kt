@@ -1,12 +1,9 @@
 import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.HTMLDivElement
 import org.khronos.webgl.WebGLRenderingContext as GL
-import org.khronos.webgl.Float32Array
-import org.khronos.webgl.Uint32Array
 import vision.gears.webglmath.*
 import kotlin.js.Date
 import kotlin.math.*
-import kotlin.random.*
 
 class Scene (
   val gl : WebGL2RenderingContext,
@@ -15,6 +12,9 @@ class Scene (
 
   lateinit var defaultFramebuffer : DefaultFramebuffer
   lateinit var postProcFramebuffer: Framebuffer
+
+
+  lateinit var minmaxFramebuffer: Framebuffer
   var frameCount = 0
 
   val vsQuad = Shader(gl, GL.VERTEX_SHADER, "quad-vs.glsl")
@@ -24,13 +24,17 @@ class Scene (
 
   val quadGeometry = TexturedQuadGeometry(gl)
   val flipQuadGeometry = FlipQuadGeometry(gl)
-  //LABTODO: resources for multipass rendering
-  val fsPostProc = Shader(gl,GL.FRAGMENT_SHADER, "postProc-fs.glsl")
+  val fsRoll = Shader(gl,GL.FRAGMENT_SHADER, "roll-fs.glsl")
+  val fsMinMax = Shader(gl,GL.FRAGMENT_SHADER, "minmax_horiz-fs.glsl")
 
-  val postProcProgram = Program(gl,vsQuad,fsPostProc)
-  val postProcMaterial = Material(postProcProgram)
+  val postProcRollProgram = Program(gl,vsQuad,fsRoll)
+  val postProcRollMaterial = Material(postProcRollProgram)
+  val postProcRollMesh = Mesh(postProcRollMaterial, flipQuadGeometry)
 
-  val postProcMesh = Mesh(postProcMaterial,flipQuadGeometry)
+  val horizontMinMaxProgram = Program(gl,vsQuad,fsMinMax)
+  val horizontMaterial = Material(horizontMinMaxProgram)
+  val postProcMeshMin = Mesh(horizontMaterial,flipQuadGeometry)
+  val postProcMeshMax = Mesh(horizontMaterial,flipQuadGeometry)
 
   val showMesh = Mesh(Material(Program(gl, vsQuad, fsShow)), flipQuadGeometry)
 
@@ -100,6 +104,7 @@ class Scene (
     gl.enable(GL.DEPTH_TEST)
   }
 
+  fun makeRollEffect(){}
 
   fun resize(gl : WebGL2RenderingContext, canvas : HTMLCanvasElement) {
     gl.viewport(0, 0, canvas.width, canvas.height)
@@ -107,7 +112,10 @@ class Scene (
 
     defaultFramebuffer = DefaultFramebuffer(canvas.width, canvas.height)
     postProcFramebuffer = Framebuffer(gl,1,canvas.width,canvas.height)
-    postProcMaterial["rawTexture"]?.set(postProcFramebuffer.targets[0] )
+
+    minmaxFramebuffer = Framebuffer(gl, 2, canvas.width,canvas.height)
+
+    postProcRollMaterial["rawTexture"]?.set(postProcFramebuffer.targets[0] )
     // LABTODO: fameBufferCube
   }
 
@@ -162,7 +170,11 @@ class Scene (
     backgroundMesh.draw(camera)
     gameObjects.forEach { it.draw( camera, *lights ) }
 
+    minmaxFramebuffer.bind(gl)
+    postProcMeshMax.draw()
+    postProcMeshMin.draw()
+
     defaultFramebuffer.bind(gl)
-    postProcMesh.draw(camera,*lights)
+    postProcRollMesh.draw(camera,*lights)
   }
 }
