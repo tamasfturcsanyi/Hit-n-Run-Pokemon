@@ -25,7 +25,7 @@ class Scene (
   val quadGeometry = TexturedQuadGeometry(gl)
   val flipQuadGeometry = FlipQuadGeometry(gl)
   //LABTODO: resources for multipass rendering
-  val fsPostProc = Shader(gl,GL.FRAGMENT_SHADER, "")
+  val fsPostProc = Shader(gl,GL.FRAGMENT_SHADER, "postProc-fs.glsl")
 
   val postProcProgram = Program(gl,vsQuad,fsPostProc)
   val postProcMaterial = Material(postProcProgram)
@@ -115,6 +115,7 @@ class Scene (
 
   @Suppress("UNUSED_PARAMETER")
   fun update(gl : WebGL2RenderingContext, keysPressed : Set<String>, timeStamp : Double) {
+    postProcFramebuffer.bind(gl)
 
     val timeAtThisFrame = Date().getTime() 
     val dt = (timeAtThisFrame - timeAtLastFrame).toFloat() / 1000.0f
@@ -161,9 +162,7 @@ class Scene (
     backgroundMesh.draw(camera)
     gameObjects.forEach { it.draw( camera, *lights ) }
 
-    if(keysPressed.contains("SPACE")){
-      //gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
-      //postProcMesh.draw(camera,*lights)
-    }
+    defaultFramebuffer.bind(gl)
+    postProcMesh.draw(camera,*lights)
   }
 }
