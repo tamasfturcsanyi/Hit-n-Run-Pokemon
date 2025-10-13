@@ -14,7 +14,7 @@ class Scene (
   val canvas : HTMLCanvasElement) : UniformProvider("scene") {
 
   lateinit var defaultFramebuffer : DefaultFramebuffer
-  // LABTODO: postProcFramebuffer
+  lateinit var postProcFramebuffer: Framebuffer
   var frameCount = 0
 
   val vsQuad = Shader(gl, GL.VERTEX_SHADER, "quad-vs.glsl")
@@ -25,6 +25,12 @@ class Scene (
   val quadGeometry = TexturedQuadGeometry(gl)
   val flipQuadGeometry = FlipQuadGeometry(gl)
   //LABTODO: resources for multipass rendering
+  val fsPostProc = Shader(gl,GL.FRAGMENT_SHADER, "")
+
+  val postProcProgram = Program(gl,vsQuad,fsPostProc)
+  val postProcMaterial = Material(postProcProgram)
+
+  val postProcMesh = Mesh(postProcMaterial,flipQuadGeometry)
 
   val showMesh = Mesh(Material(Program(gl, vsQuad, fsShow)), flipQuadGeometry)
 
@@ -100,7 +106,8 @@ class Scene (
     camera.setAspectRatio(canvas.width.toFloat() / canvas.height.toFloat())
 
     defaultFramebuffer = DefaultFramebuffer(canvas.width, canvas.height)
-    // LABTODO: postProcFramebuffer, material
+    postProcFramebuffer = Framebuffer(gl,1,canvas.width,canvas.height)
+    postProcMaterial["rawTexture"]?.set(postProcFramebuffer.targets[0] )
     // LABTODO: fameBufferCube
   }
 
@@ -153,5 +160,10 @@ class Scene (
     gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
     backgroundMesh.draw(camera)
     gameObjects.forEach { it.draw( camera, *lights ) }
+
+    if(keysPressed.contains("SPACE")){
+      //gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
+      //postProcMesh.draw(camera,*lights)
+    }
   }
 }
