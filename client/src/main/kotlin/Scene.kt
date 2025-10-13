@@ -14,7 +14,7 @@ class Scene (
   lateinit var postProcFramebuffer: Framebuffer
 
 
-  lateinit var minmaxFramebuffer: Framebuffer
+  lateinit var horizontalMinMaxFramebuffer: Framebuffer
   var frameCount = 0
 
   val vsQuad = Shader(gl, GL.VERTEX_SHADER, "quad-vs.glsl")
@@ -26,7 +26,7 @@ class Scene (
   val flipQuadGeometry = FlipQuadGeometry(gl)
   val fsRoll = Shader(gl,GL.FRAGMENT_SHADER, "roll-fs.glsl")
   val fsHorizontMinMax = Shader(gl,GL.FRAGMENT_SHADER, "minmax_horiz-fs.glsl")
-  //val fsVerticMinMax = Shader(gl,GL.FRAGMENT_SHADER, "minmax_vertic-fs.glsl")
+  val fsVerticMinMax = Shader(gl,GL.FRAGMENT_SHADER, "minmax_vertic-fs.glsl")
 
   val postProcRollProgram = Program(gl,vsQuad,fsRoll)
   val postProcRollMaterial = Material(postProcRollProgram)
@@ -36,6 +36,10 @@ class Scene (
   val horizontMaterial = Material(horizontMinMaxProgram)
   val postProcMeshMin = Mesh(horizontMaterial,flipQuadGeometry)
   val postProcMeshMax = Mesh(horizontMaterial,flipQuadGeometry)
+
+  val verticalMinMaxProgram = Program(gl,vsQuad,fsVerticMinMax)
+  val verticMaterial = Material(verticalMinMaxProgram)
+  val edgeMesh = Mesh(verticMaterial,flipQuadGeometry)
 
   val showMesh = Mesh(Material(Program(gl, vsQuad, fsShow)), flipQuadGeometry)
 
@@ -114,8 +118,12 @@ class Scene (
     defaultFramebuffer = DefaultFramebuffer(canvas.width, canvas.height)
     postProcFramebuffer = Framebuffer(gl,1,canvas.width,canvas.height)
 
-    minmaxFramebuffer = Framebuffer(gl, 2, canvas.width,canvas.height)
+    horizontalMinMaxFramebuffer = Framebuffer(gl, 2, canvas.width,canvas.height)
+    postProcRollMaterial["rawTexture"]?.set(postProcFramebuffer.targets[0] )
+    horizontMaterial["rawTexture"]?.set(postProcFramebuffer.targets[0] )
 
+    verticMaterial["minP"]?.set(horizontalMinMaxFramebuffer.targets[0])
+    verticMaterial["maxP"]?.set(horizontalMinMaxFramebuffer.targets[1])
     // LABTODO: fameBufferCube
   }
 
@@ -124,7 +132,6 @@ class Scene (
   @Suppress("UNUSED_PARAMETER")
   fun update(gl : WebGL2RenderingContext, keysPressed : Set<String>, timeStamp : Double) {
     postProcFramebuffer.bind(gl)
-    postProcRollMaterial["rawTexture"]?.set(postProcFramebuffer.targets[0] )
 
     val timeAtThisFrame = Date().getTime() 
     val dt = (timeAtThisFrame - timeAtLastFrame).toFloat() / 1000.0f
@@ -171,11 +178,11 @@ class Scene (
     backgroundMesh.draw(camera)
     gameObjects.forEach { it.draw( camera, *lights ) }
 
-    minmaxFramebuffer.bind(gl)
+    horizontalMinMaxFramebuffer.bind(gl)
     postProcMeshMax.draw()
     postProcMeshMin.draw()
 
     defaultFramebuffer.bind(gl)
-    postProcRollMesh.draw(camera,*lights)
+    edgeMesh.draw()
   }
 }

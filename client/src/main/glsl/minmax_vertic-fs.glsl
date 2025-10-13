@@ -19,7 +19,7 @@ void main(void) {
    vec4 center = texture(material.minP, vec2(x , y));
    vec4 bottom = texture(material.minP, vec2(x , y+1.0));
 
-   vec4 minP = vec4(
+   vec4 minF = vec4(
         min( min(top.x, center.x), bottom.x),
         min( min(top.y, center.y), bottom.y),
         min( min(top.z, center.z), bottom.z),
@@ -30,13 +30,13 @@ void main(void) {
     center = texture(material.maxP, vec2(x , y));
     bottom = texture(material.maxP, vec2(x , y+1.0));
 
-    vec4 maxP = vec4(
+    vec4 maxF = vec4(
         max( max(top.x, center.x), bottom.x),
         max( max(top.y, center.y), bottom.y),
         max( max(top.z, center.z), bottom.z),
         1
    );
 
-  fragmentColor = maxP - minP;
+  fragmentColor = maxF - minF;
   //fragmentColor = vec4(1.0,0,0,1.0);
 }
