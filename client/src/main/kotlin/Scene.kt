@@ -1,0 +1,157 @@
+import org.w3c.dom.HTMLCanvasElement
+import org.w3c.dom.HTMLDivElement
+import org.khronos.webgl.WebGLRenderingContext as GL
+import org.khronos.webgl.Float32Array
+import org.khronos.webgl.Uint32Array
+import vision.gears.webglmath.*
+import kotlin.js.Date
+import kotlin.math.*
+import kotlin.random.*
+
+class Scene (
+  val gl : WebGL2RenderingContext,
+  val overlay : HTMLDivElement,
+  val canvas : HTMLCanvasElement) : UniformProvider("scene") {
+
+  lateinit var defaultFramebuffer : DefaultFramebuffer
+  // LABTODO: postProcFramebuffer
+  var frameCount = 0
+
+  val vsQuad = Shader(gl, GL.VERTEX_SHADER, "quad-vs.glsl")
+  val fsBackground = Shader(gl, GL.FRAGMENT_SHADER, "background-fs.glsl")
+
+  val fsShow = Shader(gl, GL.FRAGMENT_SHADER, "show-fs.glsl")
+
+  val quadGeometry = TexturedQuadGeometry(gl)
+  val flipQuadGeometry = FlipQuadGeometry(gl)
+  //LABTODO: resources for multipass rendering
+
+  val showMesh = Mesh(Material(Program(gl, vsQuad, fsShow)), flipQuadGeometry)
+
+  val backgroundProgram = Program(gl, vsQuad, fsBackground)
+  val backgroundMaterial = Material(backgroundProgram)
+  val skyCubeTexture = TextureCube(gl,
+      "media/posx512.jpg", "media/negx512.jpg",
+      "media/posy512.jpg", "media/negy512.jpg",
+      "media/posz512.jpg", "media/negz512.jpg"
+    )
+  init {
+    backgroundMaterial["envTexture"]?.set( skyCubeTexture )
+  }
+  val backgroundMesh = Mesh(backgroundMaterial, quadGeometry)
+
+  val jsonLoader = JsonLoader()
+  val exhibitGeometries = jsonLoader.loadGeometries(gl, "media/slowpoke/Slowpoke.json")
+
+  val vsTransform = Shader(gl, GL.VERTEX_SHADER, "transform-vs.glsl")
+  val fsPhong = Shader(gl, GL.FRAGMENT_SHADER, "phong-fs.glsl")
+  val phongProgram = Program(gl, vsTransform, fsPhong)
+  val phongMaterial = Material(phongProgram).apply {
+    this["kd"]?.set(Vec3(0.6f, 0.2f, 0.1f))
+    this["ks"]?.set(Vec3(1f, 1f, 1f))
+    this["shininess"]?.set(15f)
+  }
+
+  val fsEnvmapped = Shader(gl, GL.FRAGMENT_SHADER, "envmapped-fs.glsl")
+  val envmappedProgram = Program(gl, vsTransform, fsEnvmapped)
+  val envmappedMaterial = Material(envmappedProgram).apply {
+    this["kr"]?.set(Vec3(0.33f, 0.33f, 0.2f))
+    this["environment"]?.set(skyCubeTexture)
+    //LABTODO: use rendered cube map
+  }
+
+  val gameObjects = ArrayList<GameObject>()
+  init {
+    gameObjects.add(GameObject(*exhibitGeometries.map { Mesh(envmappedMaterial, it) }.toTypedArray()))
+    val radius = 27f
+    for (i in 0 until 5) {
+      gameObjects += GameObject(*exhibitGeometries.map { Mesh(phongMaterial, it) }.toTypedArray()).apply{
+        val phi = i.toFloat() / 5f * PI.toFloat() * 2f
+        yaw = i.toFloat()
+        position.set(
+          cos(phi) * radius,
+          -10f,
+          sin(phi) * radius
+        )
+      }
+    }
+  }
+
+  val lights = Array<Light>(1) { Light(it) }
+  init{
+    lights[0].position.set(1.0f, 1.0f, 1.0f, 0.0f).normalize()
+    lights[0].powerDensity.set(5.0f, 5.0f, 5.0f)
+  }
+
+  val camera = PerspectiveCamera()
+  val confusedCamera = PerspectiveCamera()  
+  var focalDistance = 15f
+
+  val timeAtFirstFrame = Date().getTime()
+  var timeAtLastFrame =  timeAtFirstFrame
+
+  init{
+    gl.enable(GL.DEPTH_TEST)
+  }
+
+
+  fun resize(gl : WebGL2RenderingContext, canvas : HTMLCanvasElement) {
+    gl.viewport(0, 0, canvas.width, canvas.height)
+    camera.setAspectRatio(canvas.width.toFloat() / canvas.height.toFloat())
+
+    defaultFramebuffer = DefaultFramebuffer(canvas.width, canvas.height)
+    // LABTODO: postProcFramebuffer, material
+    // LABTODO: fameBufferCube
+  }
+
+  // LABTODO: cube cameras
+
+  @Suppress("UNUSED_PARAMETER")
+  fun update(gl : WebGL2RenderingContext, keysPressed : Set<String>, timeStamp : Double) {
+
+    val timeAtThisFrame = Date().getTime() 
+    val dt = (timeAtThisFrame - timeAtLastFrame).toFloat() / 1000.0f
+    val t  = (timeAtThisFrame - timeAtFirstFrame).toFloat() / 1000.0f    
+    timeAtLastFrame = timeAtThisFrame
+
+    if(!keysPressed.isEmpty()){
+      frameCount = 0
+    }
+    frameCount = frameCount+1
+    camera.move(dt, keysPressed)
+
+    if("LEFT" in keysPressed){
+      gameObjects[0].position.x += dt * 10.0f
+    }
+    if("RIGHT" in keysPressed){
+      gameObjects[0].position.x -= dt * 10.0f
+    }
+    if("UP" in keysPressed){
+      gameObjects[0].position.y += dt * 10.0f
+    }
+    if("DOWN" in keysPressed){
+      gameObjects[0].position.y -= dt * 10.0f
+    }
+
+    // LABTODO: render to cube maps
+
+    // clear the screen
+    gl.clearColor(0.3f, 0.0f, 0.3f, 1.0f)
+    gl.clearDepth(1.0f)
+
+    val spawn = ArrayList<GameObject>()
+    val killList = ArrayList<GameObject>()    
+    gameObjects.forEach { 
+      if(!it.move(dt, t, keysPressed, gameObjects, spawn)){
+        killList.add(it)
+      }
+    }
+    killList.forEach{ gameObjects.remove(it) }
+    spawn.forEach{ gameObjects.add(it) }  
+    gameObjects.forEach { it.update() }
+
+    gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
+    backgroundMesh.draw(camera)
+    gameObjects.forEach { it.draw( camera, *lights ) }
+  }
+}

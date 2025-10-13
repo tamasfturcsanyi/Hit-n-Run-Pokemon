@@ -1,0 +1,8 @@
+.gradle
+build/
+web/
+.idea
+
+*.sublime-workspace
+Thumbs.db
+*.zip
