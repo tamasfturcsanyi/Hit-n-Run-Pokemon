@@ -78,6 +78,12 @@ class Scene (
     this["shininess"]?.set(15f)
   }
 
+  val phongMaterial2 = Material(phongProgram).apply {
+    this["kd"]?.set(Vec3(0.1f, 0.2f, 0.6f))
+    this["ks"]?.set(Vec3(1f, 1f, 1f))
+    this["shininess"]?.set(15f)
+  }
+
   val fsEnvmapped = Shader(gl, GL.FRAGMENT_SHADER, "envmapped-fs.glsl")
   val envmappedProgram = Program(gl, vsTransform, fsEnvmapped)
   val envmappedMaterial = Material(envmappedProgram).apply {
@@ -105,6 +111,8 @@ class Scene (
         )
       }
     }
+
+    gameObjects += GameObject(*exhibitGeometries.map { Mesh(phongMaterial2, it) }.toTypedArray())
   }
 
   val lights = Array<Light>(1) { Light(it) }
@@ -208,13 +216,15 @@ class Scene (
 
   val circlerPos = clockPos
 
-  private fun animateLight(delta: Float) {
+  private fun animateBluePoke(delta: Float) {
+    val bluePoke = gameObjects.last()
+    if(currentMode == RenderModes.FOCUS){
+      bluePoke.position.set(camera.position + camera.ahead * (focalDistance + 5f))
+      return
+    }
     clockPos.set(clockPos * Mat4().rotate(delta, Vec3(0f, 1f, 0f)))
-
     circlerPos.set( clockPos)
-
-
-    gameObjects[1].position.set(circlerPos)
+    bluePoke.position.set(circlerPos)
   }
 
   fun preRender(gl: WebGL2RenderingContext, keysPressed: Set<String>, timeStamp: Double){
@@ -248,7 +258,7 @@ class Scene (
     gl.clearColor(0.3f, 0.0f, 0.3f, 1.0f)
     gl.clearDepth(1.0f)
 
-    animateLight(delta = dt)
+    animateBluePoke(delta = dt)
 
     val spawn = ArrayList<GameObject>()
     val killList = ArrayList<GameObject>()
@@ -261,7 +271,9 @@ class Scene (
     spawn.forEach{ gameObjects.add(it) }
     gameObjects.forEach { it.update() }
 
-
+    blurMesh.apply {
+      this["weight"]?.set(1.0f/10f)
+    }
   }
 
   fun edge(gl: WebGL2RenderingContext){
@@ -369,9 +381,6 @@ class Scene (
     }
     if(keysPressed.isNotEmpty()){
       overlay.innerHTML = """<font color="red">${currentMode.name}</font>"""
-    }
-    blurMesh.apply {
-      this["weight"]?.set(1.0f/10f)
     }
 
     preRender(gl,keysPressed,timeStamp)
