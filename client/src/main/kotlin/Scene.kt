@@ -1,6 +1,5 @@
 import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.HTMLDivElement
-import org.w3c.dom.encryptedmedia.MediaKeyStatus
 import org.khronos.webgl.WebGLRenderingContext as GL
 import vision.gears.webglmath.*
 import kotlin.js.Date
@@ -20,9 +19,9 @@ class Scene (
 
   lateinit var defaultFramebuffer : DefaultFramebuffer
   lateinit var postProcFramebuffer: Framebuffer
-
-
   lateinit var horizontalMinMaxFramebuffer: Framebuffer
+
+  val framebufferCube = FramebufferCube(gl,1,512)
   var frameCount = 0
 
   val vsQuad = Shader(gl, GL.VERTEX_SHADER, "quad-vs.glsl")
@@ -42,8 +41,7 @@ class Scene (
 
   val horizontMinMaxProgram = Program(gl,vsQuad,fsHorizontMinMax)
   val horizontMaterial = Material(horizontMinMaxProgram)
-  val postProcMeshMin = Mesh(horizontMaterial,flipQuadGeometry)
-  val postProcMeshMax = Mesh(horizontMaterial,flipQuadGeometry)
+  val postProcHorizontMesh = Mesh(horizontMaterial,flipQuadGeometry)
 
   val verticalMinMaxProgram = Program(gl,vsQuad,fsVerticMinMax)
   val verticMaterial = Material(verticalMinMaxProgram)
@@ -79,7 +77,7 @@ class Scene (
   val envmappedProgram = Program(gl, vsTransform, fsEnvmapped)
   val envmappedMaterial = Material(envmappedProgram).apply {
     this["kr"]?.set(Vec3(0.33f, 0.33f, 0.2f))
-    this["environment"]?.set(skyCubeTexture)
+    this["environment"]?.set(framebufferCube.targets[0])
     //LABTODO: use rendered cube map
   }
 
@@ -110,6 +108,55 @@ class Scene (
   val confusedCamera = PerspectiveCamera()  
   var focalDistance = 15f
 
+
+  /*
+  *      PI/2
+  *
+  *  PI ------0
+  *
+  *     -PI/2
+  * */
+
+  val cubeCameras = arrayOf(
+    PerspectiveCamera().apply{
+      fov = PI.toFloat()/2f
+      yaw = -PI.toFloat()/2f
+      roll = PI.toFloat()
+      update()
+    }, // +X
+    PerspectiveCamera().apply {
+      fov = PI.toFloat() / 2f
+      yaw = PI.toFloat() / 2f
+      roll = PI.toFloat()
+      update()
+    }, // -X
+    PerspectiveCamera().apply{
+      fov = PI.toFloat() / 2f
+      pitch = PI.toFloat() / 2f
+      roll = PI.toFloat()
+      update()
+    }, // +Y
+    PerspectiveCamera().apply{
+      fov = PI.toFloat() / 2f
+      pitch = - PI.toFloat() / 2f
+      roll = PI.toFloat()
+      update()
+    }, // -Y
+    PerspectiveCamera().apply{
+      fov = PI.toFloat()/2f
+      yaw = PI.toFloat()
+      roll = PI.toFloat()
+      update()
+    }, // +Z
+    PerspectiveCamera().apply{      // -Z
+      fov = PI.toFloat()/2f
+      yaw = 0f
+      roll = PI.toFloat()
+      update()
+    }
+  )
+
+
   val timeAtFirstFrame = Date().getTime()
   var timeAtLastFrame =  timeAtFirstFrame
 
@@ -134,8 +181,6 @@ class Scene (
     verticMaterial["maxP"]?.set(horizontalMinMaxFramebuffer.targets[1])
     // LABTODO: fameBufferCube
   }
-
-  // LABTODO: cube cameras
 
   fun normal(gl: WebGL2RenderingContext, keysPressed: Set<String>, timeStamp: Double){
     val timeAtThisFrame = Date().getTime()
@@ -180,6 +225,20 @@ class Scene (
     gameObjects.forEach { it.update() }
 
     gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
+    for(i in 0 until 6){
+      cubeCameras[i].position.set(
+        gameObjects[0].position) //közepe jobb lenne
+      cubeCameras[i].update()
+      framebufferCube.bind(gl, i)
+      gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
+      backgroundMesh.draw(cubeCameras[i])
+      gameObjects.drop(1).forEach{ it.draw(cubeCameras[i], *lights) }
+    }
+
+    defaultFramebuffer.bind(gl)
+    gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
+
+
     backgroundMesh.draw(camera)
     gameObjects.forEach { it.draw( camera, *lights ) }
   }
@@ -191,7 +250,7 @@ class Scene (
 
     gl.disable(GL.DEPTH_TEST)
     horizontalMinMaxFramebuffer.bind(gl)
-    postProcMeshMin.draw()
+    postProcHorizontMesh.draw()
 
     defaultFramebuffer.bind(gl)
     edgeMesh.draw()
