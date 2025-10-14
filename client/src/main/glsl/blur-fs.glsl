@@ -14,6 +14,8 @@ void main(void) {
     vec4 newColor = texture(mesh.newFrame, texCoord);
     vec4 oldColor = texture(mesh.oldFrame, texCoord);
 
-	fragmentColor = (newColor + oldColor * 9.0) / 10.0;
+    float other = 1.0 - mesh.weight;
+
+	fragmentColor = (newColor * mesh.weight+ oldColor * other);
 	//fragmentColor = vec4(newColor.x + oldColor.x,newColor.y + oldColor.y,newColor.z + oldColor.z,2.0) / 2.0;
 }

@@ -296,6 +296,7 @@ class Scene (
     blurMesh.apply {
       this["newFrame"]?.set(framebuffers[0].targets[0])
       this["oldFrame"]?.set(framebuffers[1].targets[0])
+      this["weight"]?.set(1.0f/frameCount.toFloat())
     }
     blurMesh.draw()
 
