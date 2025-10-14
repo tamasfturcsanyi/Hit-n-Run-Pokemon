@@ -1,7 +1,7 @@
 import org.khronos.webgl.WebGLRenderingContext as GL
 import org.khronos.webgl.WebGLTexture
 
-class Framebuffer(
+class Framebuffer (
   gl : WebGL2RenderingContext,
   targetCount : Int = 1,
   val width : Int = 512,
@@ -9,7 +9,7 @@ class Framebuffer(
   internalFormat : Int = GL.RGBA,
   format : Int = internalFormat,
   type : Int = GL.UNSIGNED_BYTE  
-  ) {
+  ): IFrameBuffer {
 
   val glFramebuffer = gl.createFramebuffer()
   val targets = Array<RenderTargetTexture>(targetCount) { 
@@ -29,7 +29,7 @@ class Framebuffer(
     gl.bindFramebuffer(GL.FRAMEBUFFER, null)
   }
 
-  fun bind(gl : WebGL2RenderingContext){
+  override fun bind(gl : WebGL2RenderingContext){
     gl.bindFramebuffer(GL.FRAMEBUFFER, glFramebuffer)
     gl.viewport(0, 0, width, height)
   }

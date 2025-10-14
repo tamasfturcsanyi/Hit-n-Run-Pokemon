@@ -193,7 +193,7 @@ class Scene (
   fun edge(gl: WebGL2RenderingContext){
     postProcFramebuffer.bind(gl)
 
-    normal(gl)
+    reflective(gl,postProcFramebuffer)
 
     gl.disable(GL.DEPTH_TEST)
     horizontalMinMaxFramebuffer.bind(gl)
@@ -209,13 +209,13 @@ class Scene (
   fun roll(gl: WebGL2RenderingContext){
     postProcFramebuffer.bind(gl)
 
-    normal(gl)
+    reflective(gl,postProcFramebuffer)
 
     defaultFramebuffer.bind(gl)
     postProcRollMesh.draw()
   }
 
-  fun reflective(gl: WebGL2RenderingContext){
+  fun reflective(gl: WebGL2RenderingContext, currentFramebuffer: IFrameBuffer = defaultFramebuffer){
     gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
     for(i in 0 until 6){
       cubeCameras[i].position.set(
@@ -227,7 +227,7 @@ class Scene (
       gameObjects.drop(1).forEach{ it.draw(cubeCameras[i], *lights) }
     }
 
-    defaultFramebuffer.bind(gl)
+    currentFramebuffer.bind(gl)
 
     normal(gl)
   }
@@ -263,6 +263,8 @@ class Scene (
     gl.clearColor(0.3f, 0.0f, 0.3f, 1.0f)
     gl.clearDepth(1.0f)
 
+    animateLight(delta = dt)
+
     val spawn = ArrayList<GameObject>()
     val killList = ArrayList<GameObject>()
     gameObjects.forEach {
@@ -274,6 +276,20 @@ class Scene (
     spawn.forEach{ gameObjects.add(it) }
     gameObjects.forEach { it.update() }
 
+
+  }
+
+  val clockPos = Vec4(-8f,4f,0f,0f)
+
+  val circlerPos = clockPos
+
+  private fun animateLight(delta: Float) {
+    clockPos.set(clockPos * Mat4().rotate(delta, Vec3(0f, 1f, 0f)))
+
+    circlerPos.set( clockPos)
+
+
+    gameObjects[1].position.set(circlerPos)
   }
 
   @Suppress("UNUSED_PARAMETER")
