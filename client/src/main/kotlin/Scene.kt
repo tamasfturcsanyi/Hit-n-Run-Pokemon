@@ -1,5 +1,6 @@
 import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.HTMLDivElement
+import org.w3c.dom.encryptedmedia.MediaKeyStatus
 import org.khronos.webgl.WebGLRenderingContext as GL
 import vision.gears.webglmath.*
 import kotlin.js.Date
@@ -127,19 +128,10 @@ class Scene (
 
   // LABTODO: cube cameras
 
-  @Suppress("UNUSED_PARAMETER")
-  fun update(gl : WebGL2RenderingContext, keysPressed : Set<String>, timeStamp : Double) {
-    postProcRollMaterial["rawTexture"]?.set(postProcFramebuffer.targets[0] )
-    horizontMaterial["rawTexture"]?.set(postProcFramebuffer.targets[0] )
-
-    verticMaterial["minP"]?.set(horizontalMinMaxFramebuffer.targets[0])
-    verticMaterial["maxP"]?.set(horizontalMinMaxFramebuffer.targets[1])
-
-    postProcFramebuffer.bind(gl)
-
-    val timeAtThisFrame = Date().getTime() 
+  fun normal(gl: WebGL2RenderingContext, keysPressed: Set<String>, timeStamp: Double){
+    val timeAtThisFrame = Date().getTime()
     val dt = (timeAtThisFrame - timeAtLastFrame).toFloat() / 1000.0f
-    val t  = (timeAtThisFrame - timeAtFirstFrame).toFloat() / 1000.0f    
+    val t  = (timeAtThisFrame - timeAtFirstFrame).toFloat() / 1000.0f
     timeAtLastFrame = timeAtThisFrame
 
     if(!keysPressed.isEmpty()){
@@ -168,19 +160,25 @@ class Scene (
     gl.clearDepth(1.0f)
 
     val spawn = ArrayList<GameObject>()
-    val killList = ArrayList<GameObject>()    
-    gameObjects.forEach { 
+    val killList = ArrayList<GameObject>()
+    gameObjects.forEach {
       if(!it.move(dt, t, keysPressed, gameObjects, spawn)){
         killList.add(it)
       }
     }
     killList.forEach{ gameObjects.remove(it) }
-    spawn.forEach{ gameObjects.add(it) }  
+    spawn.forEach{ gameObjects.add(it) }
     gameObjects.forEach { it.update() }
 
     gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
     backgroundMesh.draw(camera)
     gameObjects.forEach { it.draw( camera, *lights ) }
+  }
+
+  fun edge(gl: WebGL2RenderingContext, keysPressed : Set<String>, timeStamp : Double){
+    postProcFramebuffer.bind(gl)
+
+    normal(gl,keysPressed,timeStamp)
 
     gl.disable(GL.DEPTH_TEST)
     horizontalMinMaxFramebuffer.bind(gl)
@@ -191,5 +189,14 @@ class Scene (
 
     gl.enable(GL.DEPTH_TEST)
 
+  }
+
+  @Suppress("UNUSED_PARAMETER")
+  fun update(gl : WebGL2RenderingContext, keysPressed : Set<String>, timeStamp : Double) {
+    if("SPACE" in keysPressed){
+      edge(gl,keysPressed,timeStamp)
+    }else{
+      normal(gl,keysPressed,timeStamp)
+    }
   }
 }
