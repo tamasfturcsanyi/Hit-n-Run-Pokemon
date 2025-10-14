@@ -289,16 +289,15 @@ class Scene (
     postProcRollMesh.draw()
   }
 
-  fun motionBlur(gl: WebGL2RenderingContext){
+  fun motionBlur(gl: WebGL2RenderingContext, currentCamera: PerspectiveCamera = camera){
     framebuffers[0].bind(gl)
-    normal(gl,framebuffers[0] )
+    normal(gl,framebuffers[0], currentCamera)
     gl.disable(GL.DEPTH_TEST)
 
     framebuffers[2].bind(gl)
     blurMesh.apply {
       this["newFrame"]?.set(framebuffers[0].targets[0])
       this["oldFrame"]?.set(framebuffers[1].targets[0])
-      this["weight"]?.set(1.0f/frameCount.toFloat())
     }
     blurMesh.draw()
 
@@ -314,17 +313,25 @@ class Scene (
     }
   }
 
-  fun confused(gl: WebGL2RenderingContext){
+  fun focus(gl: WebGL2RenderingContext){
+    updateConfusedCamera()
+    blurMesh.apply {
+      this["weight"]?.set(1.0f/frameCount.toFloat())
+    }
+
+    gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
+    motionBlur(gl, currentCamera = confusedCamera)
+  }
+
+  fun updateConfusedCamera() {
     confusedCamera.position.set(camera.position)
     confusedCamera.position += camera.right * Random.nextFloat()
     confusedCamera.position += camera.up * Random.nextFloat()
     confusedCamera.lookAt(
       camera.position + camera.ahead * focalDistance)
-    backgroundMesh.draw(confusedCamera)
-    gameObjects.forEach { it.draw( confusedCamera, *lights ) }
   }
 
-  fun normal(gl: WebGL2RenderingContext, currentFramebuffer: IFrameBuffer = defaultFramebuffer){
+  fun normal(gl: WebGL2RenderingContext, currentFramebuffer: IFrameBuffer = defaultFramebuffer, currentCamera: PerspectiveCamera = camera){
     gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
     for(i in 0 until 6){
       cubeCameras[i].position.set(
@@ -340,8 +347,8 @@ class Scene (
 
     gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
 
-    backgroundMesh.draw(camera)
-    gameObjects.forEach { it.draw( camera, *lights ) }
+    backgroundMesh.draw(currentCamera)
+    gameObjects.forEach { it.draw( currentCamera, *lights ) }
   }
 
   fun update(gl : WebGL2RenderingContext, keysPressed : Set<String>, timeStamp : Double) {
@@ -360,6 +367,12 @@ class Scene (
     if("5" in keysPressed) {
       currentMode = RenderModes.FOCUS
     }
+    if(keysPressed.isNotEmpty()){
+      overlay.innerHTML = """<font color="red">${currentMode.name}</font>"""
+    }
+    blurMesh.apply {
+      this["weight"]?.set(1.0f/10f)
+    }
 
     preRender(gl,keysPressed,timeStamp)
     when(currentMode){
@@ -367,7 +380,7 @@ class Scene (
       RenderModes.EDGE -> edge(gl)
       RenderModes.ROLL -> roll(gl)
       RenderModes.MOTION_BLUR -> motionBlur(gl)
-      RenderModes.FOCUS -> confused(gl)
+      RenderModes.FOCUS -> focus(gl)
     }
   }
 }
