@@ -9,7 +9,8 @@ import kotlin.math.*
 enum class RenderModes{
   NORMAL,
   ROLL,
-  EDGE
+  EDGE,
+  REFLECTIVE,
 }
 
 class Scene (
@@ -160,7 +161,7 @@ class Scene (
   val timeAtFirstFrame = Date().getTime()
   var timeAtLastFrame =  timeAtFirstFrame
 
-  var currentMode = RenderModes.NORMAL
+  var currentMode = RenderModes.REFLECTIVE
 
   init{
     gl.enable(GL.DEPTH_TEST)
@@ -184,21 +185,6 @@ class Scene (
 
   fun normal(gl: WebGL2RenderingContext){
     gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
-
-
-    for(i in 0 until 6){
-      cubeCameras[i].position.set(
-        gameObjects[0].position) //közepe jobb lenne
-      cubeCameras[i].update()
-      framebufferCube.bind(gl, i)
-      gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
-      backgroundMesh.draw(cubeCameras[i])
-      gameObjects.drop(1).forEach{ it.draw(cubeCameras[i], *lights) }
-    }
-
-    defaultFramebuffer.bind(gl)
-    gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
-
 
     backgroundMesh.draw(camera)
     gameObjects.forEach { it.draw( camera, *lights ) }
@@ -227,6 +213,23 @@ class Scene (
 
     defaultFramebuffer.bind(gl)
     postProcRollMesh.draw()
+  }
+
+  fun reflective(gl: WebGL2RenderingContext){
+    gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
+    for(i in 0 until 6){
+      cubeCameras[i].position.set(
+        gameObjects[0].position) //közepe jobb lenne
+      cubeCameras[i].update()
+      framebufferCube.bind(gl, i)
+      gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
+      backgroundMesh.draw(cubeCameras[i])
+      gameObjects.drop(1).forEach{ it.draw(cubeCameras[i], *lights) }
+    }
+
+    defaultFramebuffer.bind(gl)
+
+    normal(gl)
   }
 
   fun preRender(gl: WebGL2RenderingContext, keysPressed: Set<String>, timeStamp: Double){
@@ -284,12 +287,16 @@ class Scene (
     if ("3" in keysPressed) {
       currentMode = RenderModes.EDGE
     }
+    if("4" in keysPressed) {
+      currentMode = RenderModes.REFLECTIVE
+    }
 
     preRender(gl,keysPressed,timeStamp)
     when(currentMode){
       RenderModes.NORMAL-> normal(gl)
       RenderModes.EDGE -> edge(gl)
       RenderModes.ROLL -> roll(gl)
+      RenderModes.REFLECTIVE -> reflective(gl)
     }
   }
 }
