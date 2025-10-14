@@ -10,7 +10,6 @@ enum class RenderModes{
   NORMAL,
   ROLL,
   EDGE,
-  REFLECTIVE,
 }
 
 class Scene (
@@ -134,7 +133,7 @@ class Scene (
     PerspectiveCamera().apply{
       fov = PI.toFloat() / 2f
       pitch = PI.toFloat() / 2f
-      roll = PI.toFloat()
+      roll = 0f
       update()
     }, // +Y
     PerspectiveCamera().apply{
@@ -161,7 +160,7 @@ class Scene (
   val timeAtFirstFrame = Date().getTime()
   var timeAtLastFrame =  timeAtFirstFrame
 
-  var currentMode = RenderModes.REFLECTIVE
+  var currentMode = RenderModes.NORMAL
 
   init{
     gl.enable(GL.DEPTH_TEST)
@@ -183,17 +182,10 @@ class Scene (
     // LABTODO: fameBufferCube
   }
 
-  fun normal(gl: WebGL2RenderingContext){
-    gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
-
-    backgroundMesh.draw(camera)
-    gameObjects.forEach { it.draw( camera, *lights ) }
-  }
-
   fun edge(gl: WebGL2RenderingContext){
     postProcFramebuffer.bind(gl)
 
-    reflective(gl,postProcFramebuffer)
+    normal(gl,postProcFramebuffer)
 
     gl.disable(GL.DEPTH_TEST)
     horizontalMinMaxFramebuffer.bind(gl)
@@ -209,13 +201,13 @@ class Scene (
   fun roll(gl: WebGL2RenderingContext){
     postProcFramebuffer.bind(gl)
 
-    reflective(gl,postProcFramebuffer)
+    normal(gl,postProcFramebuffer)
 
     defaultFramebuffer.bind(gl)
     postProcRollMesh.draw()
   }
 
-  fun reflective(gl: WebGL2RenderingContext, currentFramebuffer: IFrameBuffer = defaultFramebuffer){
+  fun normal(gl: WebGL2RenderingContext, currentFramebuffer: IFrameBuffer = defaultFramebuffer){
     gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
     for(i in 0 until 6){
       cubeCameras[i].position.set(
@@ -229,7 +221,10 @@ class Scene (
 
     currentFramebuffer.bind(gl)
 
-    normal(gl)
+    gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
+
+    backgroundMesh.draw(camera)
+    gameObjects.forEach { it.draw( camera, *lights ) }
   }
 
   fun preRender(gl: WebGL2RenderingContext, keysPressed: Set<String>, timeStamp: Double){
@@ -292,7 +287,6 @@ class Scene (
     gameObjects[1].position.set(circlerPos)
   }
 
-  @Suppress("UNUSED_PARAMETER")
   fun update(gl : WebGL2RenderingContext, keysPressed : Set<String>, timeStamp : Double) {
     if ("1" in keysPressed) {
       currentMode = RenderModes.NORMAL
@@ -303,16 +297,12 @@ class Scene (
     if ("3" in keysPressed) {
       currentMode = RenderModes.EDGE
     }
-    if("4" in keysPressed) {
-      currentMode = RenderModes.REFLECTIVE
-    }
 
     preRender(gl,keysPressed,timeStamp)
     when(currentMode){
       RenderModes.NORMAL-> normal(gl)
       RenderModes.EDGE -> edge(gl)
       RenderModes.ROLL -> roll(gl)
-      RenderModes.REFLECTIVE -> reflective(gl)
     }
   }
 }
