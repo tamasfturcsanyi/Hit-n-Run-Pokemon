@@ -15,6 +15,8 @@ enum class RenderModes{
   FOCUS
 }
 
+private const val FOCUS_ADJUSTMENT = 5.5f
+
 class Scene (
   val gl : WebGL2RenderingContext,
   val overlay : HTMLDivElement,
@@ -219,7 +221,7 @@ class Scene (
   private fun animateBluePoke(delta: Float) {
     val bluePoke = gameObjects.last()
     if(currentMode == RenderModes.FOCUS){
-      bluePoke.position.set(camera.position + camera.ahead * (focalDistance + 5f))
+      bluePoke.position.set(camera.position + camera.ahead * (focalDistance + FOCUS_ADJUSTMENT))
       return
     }
     clockPos.set(clockPos * Mat4().rotate(delta, Vec3(0f, 1f, 0f)))
@@ -227,13 +229,13 @@ class Scene (
     bluePoke.position.set(circlerPos)
   }
 
-  fun preRender(gl: WebGL2RenderingContext, keysPressed: Set<String>, timeStamp: Double){
+  private fun preRender(gl: WebGL2RenderingContext, keysPressed: Set<String>, timeStamp: Double){
     val timeAtThisFrame = Date().getTime()
     val dt = (timeAtThisFrame - timeAtLastFrame).toFloat() / 1000.0f
     val t  = (timeAtThisFrame - timeAtFirstFrame).toFloat() / 1000.0f
     timeAtLastFrame = timeAtThisFrame
 
-    if(!keysPressed.isEmpty()){
+    if(keysPressed.isNotEmpty()){
       frameCount = 0
     }
     frameCount = frameCount+1
