@@ -4,6 +4,7 @@ import org.khronos.webgl.WebGLRenderingContext as GL
 import vision.gears.webglmath.*
 import kotlin.js.Date
 import kotlin.math.*
+import kotlin.random.Random
 
 
 enum class RenderModes{
@@ -11,6 +12,7 @@ enum class RenderModes{
   ROLL,
   EDGE,
   MOTION_BLUR,
+  FOCUS
 }
 
 class Scene (
@@ -312,6 +314,16 @@ class Scene (
     }
   }
 
+  fun confused(gl: WebGL2RenderingContext){
+    confusedCamera.position.set(camera.position)
+    confusedCamera.position += camera.right * Random.nextFloat()
+    confusedCamera.position += camera.up * Random.nextFloat()
+    confusedCamera.lookAt(
+      camera.position + camera.ahead * focalDistance)
+    backgroundMesh.draw(confusedCamera)
+    gameObjects.forEach { it.draw( confusedCamera, *lights ) }
+  }
+
   fun normal(gl: WebGL2RenderingContext, currentFramebuffer: IFrameBuffer = defaultFramebuffer){
     gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
     for(i in 0 until 6){
@@ -345,6 +357,9 @@ class Scene (
     if("4" in keysPressed) {
       currentMode = RenderModes.MOTION_BLUR
     }
+    if("5" in keysPressed) {
+      currentMode = RenderModes.FOCUS
+    }
 
     preRender(gl,keysPressed,timeStamp)
     when(currentMode){
@@ -352,6 +367,7 @@ class Scene (
       RenderModes.EDGE -> edge(gl)
       RenderModes.ROLL -> roll(gl)
       RenderModes.MOTION_BLUR -> motionBlur(gl)
+      RenderModes.FOCUS -> confused(gl)
     }
   }
 }
