@@ -229,7 +229,7 @@ class Scene (
     bluePoke.position.set(circlerPos)
   }
 
-  private fun preRender(gl: WebGL2RenderingContext, keysPressed: Set<String>, timeStamp: Double){
+  private fun preRender(gl: WebGL2RenderingContext, keysPressed: Set<String>){
     val timeAtThisFrame = Date().getTime()
     val dt = (timeAtThisFrame - timeAtLastFrame).toFloat() / 1000.0f
     val t  = (timeAtThisFrame - timeAtFirstFrame).toFloat() / 1000.0f
@@ -253,8 +253,6 @@ class Scene (
     if("DOWN" in keysPressed){
       gameObjects[0].position.y -= dt * 10.0f
     }
-
-    // LABTODO: render to cube maps
 
     // clear the screen
     gl.clearColor(0.3f, 0.0f, 0.3f, 1.0f)
@@ -366,26 +364,14 @@ class Scene (
   }
 
   fun update(gl : WebGL2RenderingContext, keysPressed : Set<String>, timeStamp : Double) {
-    if ("1" in keysPressed) {
-      currentMode = RenderModes.NORMAL
+    for (mode in RenderModes.entries){
+      if ((mode.ordinal + 1).toString() in keysPressed ){
+        currentMode = mode
+      }
     }
-    if ("2" in keysPressed) {
-      currentMode = RenderModes.ROLL
-    }
-    if ("3" in keysPressed) {
-      currentMode = RenderModes.EDGE
-    }
-    if("4" in keysPressed) {
-      currentMode = RenderModes.MOTION_BLUR
-    }
-    if("5" in keysPressed) {
-      currentMode = RenderModes.FOCUS
-    }
-    if(keysPressed.isNotEmpty()){
-      overlay.innerHTML = """<font color="red">${currentMode.name}</font>"""
-    }
+    overlay.innerHTML = """<font color="red", size="32">${currentMode.ordinal + 1}: ${currentMode.name}</font>"""
 
-    preRender(gl,keysPressed,timeStamp)
+    preRender(gl,keysPressed)
     when(currentMode){
       RenderModes.NORMAL-> normal(gl)
       RenderModes.EDGE -> edge(gl)
