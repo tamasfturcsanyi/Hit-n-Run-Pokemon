@@ -15,9 +15,9 @@ void main(void) {
    float x = texCoord.x;
    float y = texCoord.y;
 
-   vec4 left = texture(material.rawTexture, vec2(x-1.0 , y));
+   vec4 left = texture(material.rawTexture, vec2(x- 1.0/512.0 , y));
    vec4 center = texture(material.rawTexture, vec2(x , y));
-   vec4 right = texture(material.rawTexture, vec2(x+1.0 , y));
+   vec4 right = texture(material.rawTexture, vec2(x+1.0/512.0 , y));
 
    vec4 minP = vec4(
         min( min(left.x, center.x), right.x),
@@ -25,7 +25,8 @@ void main(void) {
         min( min(left.z, center.z), right.z),
         1
    );
-   minP = vec4(1.0,0,0,1.0);
+   //minP = vec4(1.0,0,0,1.0);
+   //minP = center;
 
     vec4 maxP = vec4(
         max( max(left.x, center.x), right.x),
@@ -33,6 +34,7 @@ void main(void) {
         max( max(left.z, center.z), right.z),
         1
    );
+   //maxP = center;
 
   fragmentColor = minP;
   //fragmentColor = texture(material.rawTexture, texCoord);

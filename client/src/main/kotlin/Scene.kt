@@ -109,8 +109,6 @@ class Scene (
     gl.enable(GL.DEPTH_TEST)
   }
 
-  fun makeRollEffect(){}
-
   fun resize(gl : WebGL2RenderingContext, canvas : HTMLCanvasElement) {
     gl.viewport(0, 0, canvas.width, canvas.height)
     camera.setAspectRatio(canvas.width.toFloat() / canvas.height.toFloat())
@@ -131,6 +129,12 @@ class Scene (
 
   @Suppress("UNUSED_PARAMETER")
   fun update(gl : WebGL2RenderingContext, keysPressed : Set<String>, timeStamp : Double) {
+    postProcRollMaterial["rawTexture"]?.set(postProcFramebuffer.targets[0] )
+    horizontMaterial["rawTexture"]?.set(postProcFramebuffer.targets[0] )
+
+    verticMaterial["minP"]?.set(horizontalMinMaxFramebuffer.targets[0])
+    verticMaterial["maxP"]?.set(horizontalMinMaxFramebuffer.targets[1])
+
     postProcFramebuffer.bind(gl)
 
     val timeAtThisFrame = Date().getTime() 
@@ -178,10 +182,12 @@ class Scene (
     backgroundMesh.draw(camera)
     gameObjects.forEach { it.draw( camera, *lights ) }
 
+    //gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
     horizontalMinMaxFramebuffer.bind(gl)
-    postProcMeshMax.draw()
     postProcMeshMin.draw()
+    //postProcMeshMax.draw()
 
+    //gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
     defaultFramebuffer.bind(gl)
     edgeMesh.draw()
   }
