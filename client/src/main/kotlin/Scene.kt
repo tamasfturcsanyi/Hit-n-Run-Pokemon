@@ -107,7 +107,6 @@ class Scene (
 
   init{
     gl.enable(GL.DEPTH_TEST)
-    //gl.disable(GL.DEPTH_TEST)
   }
 
   fun resize(gl : WebGL2RenderingContext, canvas : HTMLCanvasElement) {
@@ -184,11 +183,9 @@ class Scene (
     gameObjects.forEach { it.draw( camera, *lights ) }
 
     gl.disable(GL.DEPTH_TEST)
-    //gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
     horizontalMinMaxFramebuffer.bind(gl)
     postProcMeshMin.draw()
 
-    //gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
     defaultFramebuffer.bind(gl)
     edgeMesh.draw()
 
