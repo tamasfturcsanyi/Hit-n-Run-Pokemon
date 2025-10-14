@@ -85,7 +85,7 @@ class Scene (
 
   val fsBlur = Shader(gl,GL.FRAGMENT_SHADER,"blur-fs.glsl")
   val blurProgram = Program(gl,vsQuad,fsBlur)
-  val blurMesh = Mesh(Material(blurProgram), quadGeometry)
+  val blurMesh = Mesh(Material(blurProgram), flipQuadGeometry)
 
 
   val gameObjects = ArrayList<GameObject>()
@@ -290,14 +290,21 @@ class Scene (
   fun motionBlur(gl: WebGL2RenderingContext){
     framebuffers[0].bind(gl)
     normal(gl,framebuffers[0] )
+    gl.disable(GL.DEPTH_TEST)
 
     framebuffers[2].bind(gl)
-    gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
+    blurMesh.apply {
+      this["newFrame"]?.set(framebuffers[0].targets[0])
+      this["oldFrame"]?.set(framebuffers[1].targets[0])
+    }
     blurMesh.draw()
 
     defaultFramebuffer.bind(gl)
-    gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
+    showMesh.apply {
+      this["averagedFrame"]?.set(framebuffers[2].targets[0])
+    }
     showMesh.draw()
+    gl.enable(GL.DEPTH_TEST)
 
     framebuffers[1] = framebuffers[2].also{
       framebuffers[2] = framebuffers[1]
