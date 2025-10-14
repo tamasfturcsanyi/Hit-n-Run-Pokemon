@@ -139,7 +139,7 @@ class Scene (
     PerspectiveCamera().apply{
       fov = PI.toFloat() / 2f
       pitch = - PI.toFloat() / 2f
-      roll = PI.toFloat()
+      roll = 0f
       update()
     }, // -Y
     PerspectiveCamera().apply{
