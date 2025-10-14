@@ -10,6 +10,7 @@ enum class RenderModes{
   NORMAL,
   ROLL,
   EDGE,
+  MOTION_BLUR,
 }
 
 class Scene (
@@ -20,6 +21,8 @@ class Scene (
   lateinit var defaultFramebuffer : DefaultFramebuffer
   lateinit var postProcFramebuffer: Framebuffer
   lateinit var horizontalMinMaxFramebuffer: Framebuffer
+
+  lateinit var framebuffers: Array<Framebuffer>
 
   val framebufferCube = FramebufferCube(gl,1,512)
   var frameCount = 0
@@ -78,8 +81,12 @@ class Scene (
   val envmappedMaterial = Material(envmappedProgram).apply {
     this["kr"]?.set(Vec3(0.33f, 0.33f, 0.2f))
     this["environment"]?.set(framebufferCube.targets[0])
-    //LABTODO: use rendered cube map
   }
+
+  val fsBlur = Shader(gl,GL.FRAGMENT_SHADER,"blur-fs.glsl")
+  val blurProgram = Program(gl,vsQuad,fsBlur)
+  val blurMesh = Mesh(Material(blurProgram), quadGeometry)
+
 
   val gameObjects = ArrayList<GameObject>()
   init {
@@ -111,9 +118,9 @@ class Scene (
 
   /*
   *      PI/2
-  *
-  *  PI ------0
-  *
+  *        |
+  *  PI -------0
+  *        |
   *     -PI/2
   * */
 
@@ -179,52 +186,33 @@ class Scene (
 
     verticMaterial["minP"]?.set(horizontalMinMaxFramebuffer.targets[0])
     verticMaterial["maxP"]?.set(horizontalMinMaxFramebuffer.targets[1])
-    // LABTODO: fameBufferCube
-  }
 
-  fun edge(gl: WebGL2RenderingContext){
-    postProcFramebuffer.bind(gl)
+    framebuffers = arrayOf(
+      Framebuffer(gl, 1, canvas.width, canvas.height, GL.RGBA32F, GL.RGBA, GL.FLOAT),
+      Framebuffer(gl, 1, canvas.width, canvas.height, GL.RGBA32F, GL.RGBA, GL.FLOAT),
+      Framebuffer(gl, 1, canvas.width, canvas.height, GL.RGBA32F, GL.RGBA, GL.FLOAT)
+    )
 
-    normal(gl,postProcFramebuffer)
-
-    gl.disable(GL.DEPTH_TEST)
-    horizontalMinMaxFramebuffer.bind(gl)
-    postProcHorizontMesh.draw()
-
-    defaultFramebuffer.bind(gl)
-    edgeMesh.draw()
-
-    gl.enable(GL.DEPTH_TEST)
-
-  }
-
-  fun roll(gl: WebGL2RenderingContext){
-    postProcFramebuffer.bind(gl)
-
-    normal(gl,postProcFramebuffer)
-
-    defaultFramebuffer.bind(gl)
-    postProcRollMesh.draw()
-  }
-
-  fun normal(gl: WebGL2RenderingContext, currentFramebuffer: IFrameBuffer = defaultFramebuffer){
-    gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
-    for(i in 0 until 6){
-      cubeCameras[i].position.set(
-        gameObjects[0].position) //közepe jobb lenne
-      cubeCameras[i].update()
-      framebufferCube.bind(gl, i)
-      gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
-      backgroundMesh.draw(cubeCameras[i])
-      gameObjects.drop(1).forEach{ it.draw(cubeCameras[i], *lights) }
+    blurMesh.apply {
+      this["newFrame"]?.set(framebuffers[0].targets[0])
+      this["oldFrame"]?.set(framebuffers[1].targets[0])
     }
+    showMesh.apply {
+      this["averagedFrame"]?.set(framebuffers[2].targets[0])
+    }
+  }
 
-    currentFramebuffer.bind(gl)
+  val clockPos = Vec4(-8f,4f,0f,0f)
 
-    gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
+  val circlerPos = clockPos
 
-    backgroundMesh.draw(camera)
-    gameObjects.forEach { it.draw( camera, *lights ) }
+  private fun animateLight(delta: Float) {
+    clockPos.set(clockPos * Mat4().rotate(delta, Vec3(0f, 1f, 0f)))
+
+    circlerPos.set( clockPos)
+
+
+    gameObjects[1].position.set(circlerPos)
   }
 
   fun preRender(gl: WebGL2RenderingContext, keysPressed: Set<String>, timeStamp: Double){
@@ -274,17 +262,66 @@ class Scene (
 
   }
 
-  val clockPos = Vec4(-8f,4f,0f,0f)
+  fun edge(gl: WebGL2RenderingContext){
+    postProcFramebuffer.bind(gl)
 
-  val circlerPos = clockPos
+    normal(gl,postProcFramebuffer)
 
-  private fun animateLight(delta: Float) {
-    clockPos.set(clockPos * Mat4().rotate(delta, Vec3(0f, 1f, 0f)))
+    gl.disable(GL.DEPTH_TEST)
+    horizontalMinMaxFramebuffer.bind(gl)
+    postProcHorizontMesh.draw()
 
-    circlerPos.set( clockPos)
+    defaultFramebuffer.bind(gl)
+    edgeMesh.draw()
 
+    gl.enable(GL.DEPTH_TEST)
 
-    gameObjects[1].position.set(circlerPos)
+  }
+
+  fun roll(gl: WebGL2RenderingContext){
+    postProcFramebuffer.bind(gl)
+
+    normal(gl,postProcFramebuffer)
+
+    defaultFramebuffer.bind(gl)
+    postProcRollMesh.draw()
+  }
+
+  fun motionBlur(gl: WebGL2RenderingContext){
+    framebuffers[0].bind(gl)
+    normal(gl,framebuffers[0] )
+
+    framebuffers[2].bind(gl)
+    gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
+    blurMesh.draw()
+
+    defaultFramebuffer.bind(gl)
+    gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
+    showMesh.draw()
+
+    framebuffers[1] = framebuffers[2].also{
+      framebuffers[2] = framebuffers[1]
+    }
+  }
+
+  fun normal(gl: WebGL2RenderingContext, currentFramebuffer: IFrameBuffer = defaultFramebuffer){
+    gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
+    for(i in 0 until 6){
+      cubeCameras[i].position.set(
+        gameObjects[0].position) //közepe jobb lenne
+      cubeCameras[i].update()
+      framebufferCube.bind(gl, i)
+      gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
+      backgroundMesh.draw(cubeCameras[i])
+      gameObjects.drop(1).forEach{ it.draw(cubeCameras[i], *lights) }
+    }
+
+    currentFramebuffer.bind(gl)
+
+    gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
+
+    backgroundMesh.draw(camera)
+    gameObjects.forEach { it.draw( camera, *lights ) }
   }
 
   fun update(gl : WebGL2RenderingContext, keysPressed : Set<String>, timeStamp : Double) {
@@ -297,12 +334,16 @@ class Scene (
     if ("3" in keysPressed) {
       currentMode = RenderModes.EDGE
     }
+    if("4" in keysPressed) {
+      currentMode = RenderModes.MOTION_BLUR
+    }
 
     preRender(gl,keysPressed,timeStamp)
     when(currentMode){
       RenderModes.NORMAL-> normal(gl)
       RenderModes.EDGE -> edge(gl)
       RenderModes.ROLL -> roll(gl)
+      RenderModes.MOTION_BLUR -> motionBlur(gl)
     }
   }
 }
