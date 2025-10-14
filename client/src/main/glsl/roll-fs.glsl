@@ -14,7 +14,7 @@ void main(void) {
    float y = texCoord.y - 0.5;
 
     vec2 transformed = vec2(x,y);
-    float distance = sqrt(x*x + y*y) * 0.0;
+    float distance = sqrt(x*x + y*y) * 1.0;
    x = cos(distance) * x - sin(distance) * y;
    y = sin(distance) * x + cos(distance) * y;
    vec2 tex = vec2(x + 0.5,y + 0.5);

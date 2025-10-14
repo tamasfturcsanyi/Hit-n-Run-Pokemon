@@ -6,6 +6,13 @@ import vision.gears.webglmath.*
 import kotlin.js.Date
 import kotlin.math.*
 
+
+enum class RenderModes{
+  NORMAL,
+  ROLL,
+  EDGE
+}
+
 class Scene (
   val gl : WebGL2RenderingContext,
   val overlay : HTMLDivElement,
@@ -106,6 +113,8 @@ class Scene (
   val timeAtFirstFrame = Date().getTime()
   var timeAtLastFrame =  timeAtFirstFrame
 
+  var currentMode = RenderModes.NORMAL
+
   init{
     gl.enable(GL.DEPTH_TEST)
   }
@@ -191,12 +200,32 @@ class Scene (
 
   }
 
+  fun roll(gl: WebGL2RenderingContext, keysPressed: Set<String>, timeStamp: Double){
+    postProcFramebuffer.bind(gl)
+
+    normal(gl,keysPressed,timeStamp)
+
+    defaultFramebuffer.bind(gl)
+    postProcRollMesh.draw()
+  }
+
   @Suppress("UNUSED_PARAMETER")
   fun update(gl : WebGL2RenderingContext, keysPressed : Set<String>, timeStamp : Double) {
-    if("SPACE" in keysPressed){
-      edge(gl,keysPressed,timeStamp)
-    }else{
-      normal(gl,keysPressed,timeStamp)
+    if ("1" in keysPressed) {
+      currentMode = RenderModes.NORMAL
+    }
+    if ("2" in keysPressed) {
+      currentMode = RenderModes.ROLL
+    }
+    if ("3" in keysPressed) {
+      currentMode = RenderModes.EDGE
+    }
+
+
+    when(currentMode){
+      RenderModes.NORMAL-> normal(gl,keysPressed,timeStamp)
+      RenderModes.ROLL -> roll(gl,keysPressed,timeStamp)
+      RenderModes.EDGE -> edge(gl,keysPressed,timeStamp)
     }
   }
 }
