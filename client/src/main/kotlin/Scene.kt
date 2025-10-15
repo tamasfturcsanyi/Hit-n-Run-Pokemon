@@ -99,7 +99,7 @@ class Scene (
   val texturedPhongMaterial = Material(texturedPhonProgram).apply {
     this["colorTexture"]?.set(Texture2D(gl,"media/json/chevy/chevy.png"))
     this["kd"]?.set(Vec3(0.3f, 0.3f, 0.3f))
-    this["ks"]?.set(Vec3(1f, 1.0f, 1.0f))
+    this["ks"]?.set(Vec3(0.1f, .1f, 0.1f))
     this["shininess"]?.set(50f)
   }
 
@@ -122,6 +122,36 @@ class Scene (
   val blurMesh = Mesh(Material(blurProgram), flipQuadGeometry)
 
   val lightPos = Vec4(-1.0f, 1.0f, 0.5f, 0.0f)
+
+  fun makeCar(): Array<GameObject> {
+    val body = GameObject(*chassisGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray())
+    return arrayOf(
+      body,
+
+      GameObject(*wheelGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray()).apply {
+        this.parent = body
+        position.set(wheelOffsetX,wheelOffsetY,wheelOffsetZBack,1f)
+        move = makeSpin(this)
+      },
+      GameObject(*wheelGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray()).apply {
+        this.parent = body
+        move = makeSpin(this)
+        position.set(wheelOffsetX,wheelOffsetY,wheelOffsetZFront,1f)
+      },
+      GameObject(*wheelGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray()).apply {
+        this.parent = body
+        position.set(-wheelOffsetX,wheelOffsetY,wheelOffsetZFront,1f)
+        move = makeSpin(this)
+        roll = PI.toFloat()
+      },
+      GameObject(*wheelGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray()).apply {
+        this.parent = body
+        position.set(-wheelOffsetX,wheelOffsetY,wheelOffsetZBack,1f)
+        move = makeSpin(this)
+        roll = PI.toFloat()
+      }
+    )
+  }
 
   fun makeSpin(gameObject: GameObject): GameObject.Motion {
     return object : GameObject.Motion(gameObject) {
@@ -146,29 +176,7 @@ class Scene (
 
   val gameObjects = ArrayList<GameObject>()
   init {
-    gameObjects.add(GameObject(*chassisGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray()))
-    gameObjects.add(GameObject(*wheelGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray()).apply {
-      this.parent = gameObjects[0]
-      position.set(wheelOffsetX,wheelOffsetY,wheelOffsetZBack,1f)
-      move = makeSpin(this)
-    })
-    gameObjects.add(GameObject(*wheelGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray()).apply {
-      this.parent = gameObjects[0]
-      move = makeSpin(this)
-      position.set(wheelOffsetX,wheelOffsetY,wheelOffsetZFront,1f)
-    })
-    gameObjects.add(GameObject(*wheelGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray()).apply {
-      this.parent = gameObjects[0]
-      position.set(-wheelOffsetX,wheelOffsetY,wheelOffsetZFront,1f)
-      move = makeSpin(this)
-      roll = PI.toFloat()
-    })
-    gameObjects.add(GameObject(*wheelGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray()).apply {
-      this.parent = gameObjects[0]
-      position.set(-wheelOffsetX,wheelOffsetY,wheelOffsetZBack,1f)
-      move = makeSpin(this)
-      roll = PI.toFloat()
-    })
+    gameObjects += makeCar()
     gameObjects.add(
       GameObject(*balloonGeometry.map { Mesh(phongMaterial2, it) }.toTypedArray()).apply {
         position.set(50f,100f,30f,1f)
@@ -319,17 +327,19 @@ class Scene (
     frameCount = frameCount+1
     camera.move(dt, keysPressed)
 
+    val forward = (Vec4(0f,0f,1f,1f) * Mat4().rotate(gameObjects[0].yaw, Vec3(0f,1f,0f))).xyz
+
     if("LEFT" in keysPressed){
-      gameObjects[0].position.x += dt * 10.0f
+      gameObjects[0].yaw += dt
     }
     if("RIGHT" in keysPressed){
-      gameObjects[0].position.x -= dt * 10.0f
+      gameObjects[0].yaw -= dt
     }
     if("UP" in keysPressed){
-      gameObjects[0].position.y += dt * 10.0f
+      gameObjects[0].position += forward * dt * 30.0f
     }
     if("DOWN" in keysPressed){
-      gameObjects[0].position.y -= dt * 10.0f
+      gameObjects[0].position -= forward * dt * 30.0f
     }
 
     // clear the screen
@@ -438,7 +448,7 @@ class Scene (
   fun normal(gl: WebGL2RenderingContext, currentFramebuffer: IFrameBuffer = defaultFramebuffer, currentCamera: PerspectiveCamera = camera){
     gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
     //drawReflectiveMaterial(gl,gameObjects[0])
-    drawReflectiveMaterial(gl,gameObjects[3])
+    drawReflectiveMaterial(gl,gameObjects[0])
 
     currentFramebuffer.bind(gl)
 
