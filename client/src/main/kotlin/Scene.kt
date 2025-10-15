@@ -73,6 +73,8 @@ class Scene (
   val exhibitGeometries = jsonLoader.loadGeometries(gl, "media/json/slowpoke/Slowpoke.json")
   val sphereGeometry = jsonLoader.loadGeometries(gl, "media/json/sphere.json")
   val balloonGeometry = jsonLoader.loadGeometries(gl, "media/json/balloon.json")
+  val chassisGeometry = jsonLoader.loadGeometries(gl, "media/json/chevy/chassis.json")
+  val wheelGeometry = jsonLoader.loadGeometries(gl,"media/json/chevy/wheel.json")
 
   val vsTransform = Shader(gl, GL.VERTEX_SHADER, "transform-vs.glsl")
   val fsPhong = Shader(gl, GL.FRAGMENT_SHADER, "phong-fs.glsl")
@@ -89,6 +91,13 @@ class Scene (
     this["shininess"]?.set(15f)
   }
 
+
+  val fsTextured = Shader(gl, GL.FRAGMENT_SHADER, "textured-fs.glsl")
+  val texturedProgram = Program(gl,vsTransform,fsTextured)
+  val texturedMaterial = Material(texturedProgram).apply {
+    this["colorTexture"]?.set(Texture2D(gl,"media/json/chevy/chevy.png"))
+  }
+
   val fsEnvmapped = Shader(gl, GL.FRAGMENT_SHADER, "envmapped-fs.glsl")
   val envmappedProgram = Program(gl, vsTransform, fsEnvmapped)
   val envmappedMaterial = Material(envmappedProgram).apply {
@@ -103,7 +112,8 @@ class Scene (
 
   val gameObjects = ArrayList<GameObject>()
   init {
-    gameObjects.add(GameObject(*exhibitGeometries.map { Mesh(envmappedMaterial, it) }.toTypedArray()))
+    gameObjects.add(GameObject(*chassisGeometry.map { Mesh(texturedMaterial, it) }.toTypedArray()))
+    gameObjects.add(GameObject(*wheelGeometry.map { Mesh(phongMaterial2, it) }.toTypedArray()))
     gameObjects.add(
       GameObject(*balloonGeometry.map { Mesh(phongMaterial2, it) }.toTypedArray()).apply {
         position.set(50f,100f,30f,1f)
