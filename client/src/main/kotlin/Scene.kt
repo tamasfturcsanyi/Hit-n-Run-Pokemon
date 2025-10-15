@@ -58,10 +58,11 @@ class Scene (
 
   val backgroundProgram = Program(gl, vsQuad, fsBackground)
   val backgroundMaterial = Material(backgroundProgram)
+  private val prefix = "media/skybox/clouds1/"
   val skyCubeTexture = TextureCube(gl,
-      "media/posx512.jpg", "media/negx512.jpg",
-      "media/posy512.jpg", "media/negy512.jpg",
-      "media/posz512.jpg", "media/negz512.jpg"
+    "${prefix}clouds1_west.bmp", "${prefix}clouds1_east.bmp",
+    "${prefix}clouds1_up.bmp", "${prefix}clouds1_down.bmp",
+    "${prefix}clouds1_north.bmp", "${prefix}clouds1_south.bmp"
     )
   init {
     backgroundMaterial["envTexture"]?.set( skyCubeTexture )
