@@ -18,9 +18,10 @@ enum class RenderModes{
 private const val FOCUS_ADJUSTMENT = 5.5f
 
 class Scene (
-  val gl : WebGL2RenderingContext,
-  val overlay : HTMLDivElement,
-  val canvas : HTMLCanvasElement) : UniformProvider("scene") {
+    val gl : WebGL2RenderingContext,
+    val overlay : HTMLDivElement,
+    val canvas : HTMLCanvasElement
+) : UniformProvider("scene") {
 
   lateinit var defaultFramebuffer : DefaultFramebuffer
   lateinit var postProcFramebuffer: Framebuffer
@@ -122,15 +123,59 @@ class Scene (
 
   val lightPos = Vec4(-1.0f, 1.0f, 0.5f, 0.0f)
 
+  fun makeSpin(gameObject: GameObject): GameObject.Motion {
+    return object : GameObject.Motion(gameObject) {
+      override fun invoke(
+        dt: Float,
+        t: Float,
+        keysPressed: Set<String>,
+        interactors: ArrayList<GameObject>,
+        spawn: ArrayList<GameObject>
+      ): Boolean {
+        gameObject.pitch += dt * 5f
+        gameObject.pitch += dt * 5f
+        return true
+      }
+  }
+  }
+  val wheelOffsetX = 7f
+  val wheelOffsetY = -3f
+  val wheelOffsetZFront = 14f
+  val wheelOffsetZBack = -11f
+
+
   val gameObjects = ArrayList<GameObject>()
   init {
     gameObjects.add(GameObject(*chassisGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray()))
-    gameObjects.add(GameObject(*wheelGeometry.map { Mesh(phongMaterial2, it) }.toTypedArray()))
+    gameObjects.add(GameObject(*wheelGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray()).apply {
+      this.parent = gameObjects[0]
+      position.set(wheelOffsetX,wheelOffsetY,wheelOffsetZBack,1f)
+      move = makeSpin(this)
+    })
+    gameObjects.add(GameObject(*wheelGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray()).apply {
+      this.parent = gameObjects[0]
+      move = makeSpin(this)
+      position.set(wheelOffsetX,wheelOffsetY,wheelOffsetZFront,1f)
+    })
+    gameObjects.add(GameObject(*wheelGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray()).apply {
+      this.parent = gameObjects[0]
+      position.set(-wheelOffsetX,wheelOffsetY,wheelOffsetZFront,1f)
+      move = makeSpin(this)
+      roll = PI.toFloat()
+    })
+    gameObjects.add(GameObject(*wheelGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray()).apply {
+      this.parent = gameObjects[0]
+      position.set(-wheelOffsetX,wheelOffsetY,wheelOffsetZBack,1f)
+      move = makeSpin(this)
+      roll = PI.toFloat()
+    })
     gameObjects.add(
       GameObject(*balloonGeometry.map { Mesh(phongMaterial2, it) }.toTypedArray()).apply {
         position.set(50f,100f,30f,1f)
       }
     )
+
+
     gameObjects.add(GameObject(*sphereGeometry.map { Mesh(envmappedMaterial, it) }.toTypedArray()).apply {
       position.set(lightPos * 100f)
     })
