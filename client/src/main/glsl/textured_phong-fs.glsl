@@ -32,10 +32,7 @@ vec3 brdf(
 
     vec4 texColor = texture(material.colorTexture, texCoord.xy/texCoord.w);
 
-  if(length( texColor.xyz ) < 0.001f){
-    return material.kd;
-  }
-  return texColor.xyz;
+  return texColor.xyz * material.kd;
 }
 
 vec3 shade(
@@ -50,6 +47,8 @@ vec3 shade(
     powerDensity * cosa * brdf(normal, lightDir, viewDir)
     +
     powerDensity * pow(clamp(dot(reflect(-viewDir, normal), lightDir), 0.0, 1.0), material.shininess) * material.ks
+    +
+    vec3(0.3f,0.1f,0.0f)
     ;
 }
 

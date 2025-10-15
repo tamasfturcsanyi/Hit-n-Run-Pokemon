@@ -97,9 +97,9 @@ class Scene (
 
   val texturedPhongMaterial = Material(texturedPhonProgram).apply {
     this["colorTexture"]?.set(Texture2D(gl,"media/json/chevy/chevy.png"))
-    this["kd"]?.set(Vec3(0.1f, 0.2f, 0.6f))
-    this["ks"]?.set(Vec3(1f, 0.0f, 0.0f))
-    this["shininess"]?.set(1000f)
+    this["kd"]?.set(Vec3(0.3f, 0.3f, 0.3f))
+    this["ks"]?.set(Vec3(1f, 1.0f, 1.0f))
+    this["shininess"]?.set(100f)
   }
 
 
