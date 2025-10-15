@@ -91,6 +91,17 @@ class Scene (
     this["shininess"]?.set(15f)
   }
 
+  val fsTexturedPhong = Shader(gl, GL.FRAGMENT_SHADER, "textured_phong-fs.glsl")
+  val texturedPhonProgram = Program(gl,vsTransform,fsTexturedPhong)
+
+
+  val texturedPhongMaterial = Material(texturedPhonProgram).apply {
+    this["colorTexture"]?.set(Texture2D(gl,"media/json/chevy/chevy.png"))
+    this["kd"]?.set(Vec3(0.1f, 0.2f, 0.6f))
+    this["ks"]?.set(Vec3(1f, 0.0f, 0.0f))
+    this["shininess"]?.set(1000f)
+  }
+
 
   val fsTextured = Shader(gl, GL.FRAGMENT_SHADER, "textured-fs.glsl")
   val texturedProgram = Program(gl,vsTransform,fsTextured)
@@ -112,7 +123,7 @@ class Scene (
 
   val gameObjects = ArrayList<GameObject>()
   init {
-    gameObjects.add(GameObject(*chassisGeometry.map { Mesh(texturedMaterial, it) }.toTypedArray()))
+    gameObjects.add(GameObject(*chassisGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray()))
     gameObjects.add(GameObject(*wheelGeometry.map { Mesh(phongMaterial2, it) }.toTypedArray()))
     gameObjects.add(
       GameObject(*balloonGeometry.map { Mesh(phongMaterial2, it) }.toTypedArray()).apply {
