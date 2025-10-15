@@ -99,7 +99,7 @@ class Scene (
     this["colorTexture"]?.set(Texture2D(gl,"media/json/chevy/chevy.png"))
     this["kd"]?.set(Vec3(0.3f, 0.3f, 0.3f))
     this["ks"]?.set(Vec3(1f, 1.0f, 1.0f))
-    this["shininess"]?.set(100f)
+    this["shininess"]?.set(50f)
   }
 
 
@@ -120,6 +120,7 @@ class Scene (
   val blurProgram = Program(gl,vsQuad,fsBlur)
   val blurMesh = Mesh(Material(blurProgram), flipQuadGeometry)
 
+  val lightPos = Vec4(-1.0f, 1.0f, 0.5f, 0.0f)
 
   val gameObjects = ArrayList<GameObject>()
   init {
@@ -130,7 +131,9 @@ class Scene (
         position.set(50f,100f,30f,1f)
       }
     )
-    //gameObjects.add(GameObject(*sphereGeometry.map { Mesh(envmappedMaterial, it) }.toTypedArray()))
+    gameObjects.add(GameObject(*sphereGeometry.map { Mesh(envmappedMaterial, it) }.toTypedArray()).apply {
+      position.set(lightPos * 100f)
+    })
     val radius = 27f
     for (i in 0 until 5) {
       gameObjects += GameObject(*exhibitGeometries.map { Mesh(phongMaterial, it) }.toTypedArray()).apply{
@@ -149,7 +152,7 @@ class Scene (
 
   val lights = Array<Light>(1) { Light(it) }
   init{
-    lights[0].position.set(1.0f, 1.0f, 1.0f, 0.0f).normalize()
+    lights[0].position.set(lightPos.normalize())
     lights[0].powerDensity.set(5.0f, 5.0f, 5.0f)
   }
 
@@ -389,8 +392,8 @@ class Scene (
 
   fun normal(gl: WebGL2RenderingContext, currentFramebuffer: IFrameBuffer = defaultFramebuffer, currentCamera: PerspectiveCamera = camera){
     gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
-    drawReflectiveMaterial(gl,gameObjects[0])
-    //drawReflective(gl,gameObjects[1])
+    //drawReflectiveMaterial(gl,gameObjects[0])
+    drawReflectiveMaterial(gl,gameObjects[3])
 
     currentFramebuffer.bind(gl)
 

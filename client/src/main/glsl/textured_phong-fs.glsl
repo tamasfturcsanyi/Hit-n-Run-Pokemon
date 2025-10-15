@@ -45,10 +45,11 @@ vec3 shade(
     clamp( dot(lightDir, normal), 0.0, 1.0);
   return
     powerDensity * cosa * brdf(normal, lightDir, viewDir)
+    //texture(material.colorTexture, texCoord.xy/texCoord.w).xyz
     +
     powerDensity * pow(clamp(dot(reflect(-viewDir, normal), lightDir), 0.0, 1.0), material.shininess) * material.ks
     +
-    vec3(0.3f,0.1f,0.0f)
+    vec3(0.2f,0.2f,0.2f) * texture(material.colorTexture, texCoord.xy/texCoord.w).xyz
     ;
 }
 
