@@ -60,7 +60,7 @@ class Scene (
   val backgroundMaterial = Material(backgroundProgram)
   private val prefix = "media/skybox/clouds1/"
   val skyCubeTexture = TextureCube(gl,
-    "${prefix}clouds1_west.bmp", "${prefix}clouds1_east.bmp",
+     "${prefix}clouds1_east.bmp","${prefix}clouds1_west.bmp",
     "${prefix}clouds1_up.bmp", "${prefix}clouds1_down.bmp",
     "${prefix}clouds1_north.bmp", "${prefix}clouds1_south.bmp"
     )
@@ -70,7 +70,9 @@ class Scene (
   val backgroundMesh = Mesh(backgroundMaterial, quadGeometry)
 
   val jsonLoader = JsonLoader()
-  val exhibitGeometries = jsonLoader.loadGeometries(gl, "media/slowpoke/Slowpoke.json")
+  val exhibitGeometries = jsonLoader.loadGeometries(gl, "media/json/slowpoke/Slowpoke.json")
+  val sphereGeometry = jsonLoader.loadGeometries(gl, "media/json/sphere.json")
+  val balloonGeometry = jsonLoader.loadGeometries(gl, "media/json/balloon.json")
 
   val vsTransform = Shader(gl, GL.VERTEX_SHADER, "transform-vs.glsl")
   val fsPhong = Shader(gl, GL.FRAGMENT_SHADER, "phong-fs.glsl")
@@ -102,6 +104,12 @@ class Scene (
   val gameObjects = ArrayList<GameObject>()
   init {
     gameObjects.add(GameObject(*exhibitGeometries.map { Mesh(envmappedMaterial, it) }.toTypedArray()))
+    gameObjects.add(
+      GameObject(*balloonGeometry.map { Mesh(phongMaterial2, it) }.toTypedArray()).apply {
+        position.set(50f,100f,30f,1f)
+      }
+    )
+    //gameObjects.add(GameObject(*sphereGeometry.map { Mesh(envmappedMaterial, it) }.toTypedArray()))
     val radius = 27f
     for (i in 0 until 5) {
       gameObjects += GameObject(*exhibitGeometries.map { Mesh(phongMaterial, it) }.toTypedArray()).apply{
@@ -344,17 +352,24 @@ class Scene (
       camera.position + camera.ahead * focalDistance)
   }
 
-  fun normal(gl: WebGL2RenderingContext, currentFramebuffer: IFrameBuffer = defaultFramebuffer, currentCamera: PerspectiveCamera = camera){
-    gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
+
+  fun drawReflectiveMaterial(gl: WebGL2RenderingContext, reflectiveObject: GameObject) {
     for(i in 0 until 6){
       cubeCameras[i].position.set(
-        gameObjects[0].position) //közepe jobb lenne
+        reflectiveObject.position
+      ) //közepe jobb lenne
       cubeCameras[i].update()
       framebufferCube.bind(gl, i)
       gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
       backgroundMesh.draw(cubeCameras[i])
-      gameObjects.drop(1).forEach{ it.draw(cubeCameras[i], *lights) }
+      gameObjects.filter { g -> g != reflectiveObject }.forEach{ it.draw(cubeCameras[i], *lights) }
     }
+  }
+
+  fun normal(gl: WebGL2RenderingContext, currentFramebuffer: IFrameBuffer = defaultFramebuffer, currentCamera: PerspectiveCamera = camera){
+    gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
+    drawReflectiveMaterial(gl,gameObjects[0])
+    //drawReflective(gl,gameObjects[1])
 
     currentFramebuffer.bind(gl)
 
