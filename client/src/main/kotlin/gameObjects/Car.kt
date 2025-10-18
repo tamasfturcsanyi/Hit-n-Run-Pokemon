@@ -13,7 +13,7 @@ import vision.gears.webglmath.UniformProvider
 import vision.gears.webglmath.Vec3
 import kotlin.math.PI
 
-class Car(gl: WebGL2RenderingContext) : GameObject(*makeBodyGeometries(gl).map { Mesh(makeCarMaterial(gl), it) }.toTypedArray()) {
+class Car(gl: WebGL2RenderingContext) : GameObject() {
     companion object{
         val jsonLoader = JsonLoader()
 
@@ -44,27 +44,27 @@ class Car(gl: WebGL2RenderingContext) : GameObject(*makeBodyGeometries(gl).map {
     }
 
     val material:Material = makeCarMaterial(gl)
-    //val body:GameObject = GameObject(*makeBodyGeometries(gl).map { Mesh(makeCarMaterial(gl), it) }.toTypedArray())
+    val body:GameObject = GameObject(*makeBodyGeometries(gl).map { Mesh(makeCarMaterial(gl), it) }.toTypedArray()).apply { parent = this@Car }
     private val wheels:List<GameObject>
     init {
         val wheelGeometry = makeWheelGeometries(gl)
 
         wheels = arrayListOf(
             GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
-                this.parent = this@Car
+                this.parent = body
                 position.set(wheelOffsetX,wheelOffsetY,wheelOffsetZBack,1f)
             },
             GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
-                this.parent = this@Car
+                this.parent = body
                 position.set(wheelOffsetX,wheelOffsetY,wheelOffsetZFront,1f)
             },
             GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
-                this.parent = this@Car
+                this.parent = body
                 position.set(-wheelOffsetX,wheelOffsetY,wheelOffsetZFront,1f)
                 roll = PI.toFloat()
             },
             GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
-                this.parent = this@Car
+                this.parent = body
                 position.set(-wheelOffsetX,wheelOffsetY,wheelOffsetZBack,1f)
                 roll = PI.toFloat()
             }
@@ -72,14 +72,14 @@ class Car(gl: WebGL2RenderingContext) : GameObject(*makeBodyGeometries(gl).map {
     }
 
     override fun draw(vararg uniformProviders: UniformProvider) {
-        super.draw(*uniformProviders)
-
+        //super.draw(*uniformProviders)
+        body.draw(*uniformProviders)
         wheels.forEach { it.draw(*uniformProviders) }
     }
 
     override fun update() {
         super.update()
-        //body.update()
+        body.update()
         wheels.forEach { it.update() }
     }
 }
