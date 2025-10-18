@@ -16,6 +16,27 @@ import vision.gears.webglmath.Vec3
 import vision.gears.webglmath.Vec4
 import kotlin.math.*
 
+fun Mat4.getYaw(): Float {
+    val m = storage
+    val r00 = m[0]
+    val r10 = m[1]
+    return atan2(r10, r00)
+}
+
+fun Mat4.getPitch(): Float {
+    val m = storage
+    val r20 = m[2]
+    return asin(-r20)
+}
+
+fun Mat4.getRoll(): Float {
+    val m = storage
+    val r21 = m[6]
+    val r22 = m[10]
+    return atan2(r21, r22)
+}
+
+
 class Car(gl: WebGL2RenderingContext) : GameObject() {
     companion object{
         val jsonLoader = JsonLoader()
@@ -85,6 +106,14 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
             spawn: ArrayList<GameObject>
         ): Boolean {
 
+            if("SPACE" in keysPressed){
+                yaw += dt
+                println("Yaw: Acctual:${yaw} Func:${modelMatrix.getYaw()} ")
+
+                //pitch += dt
+                //println("Yaw: Acctual:${pitch} Func:${modelMatrix.getPitch()} ")
+            }
+
             velocity *= 0.99f
 
             val forward = (Vec4(0f,0f,1f,1f) * Mat4().rotate(gameObject.yaw, Vec3(0f,1f,0f))).xyz
@@ -108,7 +137,8 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
             drivingWheel = min(drivingWheel, 1f)
             drivingWheel = max(drivingWheel, -1f)
             wheels.forEach { it.yaw = drivingWheel }
-            val rotationPoint =  (Vec4((sign(drivingWheel)*2f -drivingWheel) * 100f, 0f, wheelOffsetZBack, 1f) * this@Car.modelMatrix).xyz
+            //val rotationPoint =  (Vec4((sign(drivingWheel)*2f -drivingWheel) * 100f, 0f, wheelOffsetZBack, 1f) * this@Car.modelMatrix).xyz
+            val rotationPoint =  Vec3(100f,0f,0f)
             rotationPointWheel.position.set(rotationPoint)
 
             if(abs(drivingWheel) > 0.1){
@@ -120,7 +150,7 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
 
                 yaw = -PI.toFloat()/2 + atan2(newMat.storage[0],newMat.storage[1])
                 position.set(newMat.storage[3], newMat.storage[7], newMat.storage[11])
-                //position.set(position.xyz1 * t1 * r * t2)
+                //position.set(position.xyz1 * t1 * r * t2)s
             }else{
                 position += forward * velocity * dt
             }
