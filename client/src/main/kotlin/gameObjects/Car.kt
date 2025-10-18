@@ -16,6 +16,7 @@ import vision.gears.webglmath.Vec3
 import vision.gears.webglmath.Vec4
 import kotlin.math.*
 
+
 fun Mat4.getYaw(): Float {
     val m = storage
     val r00 = m[0]
@@ -26,7 +27,9 @@ fun Mat4.getYaw(): Float {
 fun Mat4.getPitch(): Float {
     val m = storage
     val r20 = m[2]
-    return asin(-r20)
+    // Clamp to avoid invalid values due to floating point drift
+    val v = (-r20).coerceIn(-1f, 1f)
+    return -asin(v)
 }
 
 fun Mat4.getRoll(): Float {
@@ -108,10 +111,20 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
 
             if("SPACE" in keysPressed){
                 yaw += dt
-                println("Yaw: Acctual:${yaw} Func:${modelMatrix.getYaw()} ")
+//                if(yaw > 2f * PI.toFloat()){
+//                    yaw = 0f
+//                }
+                if(yaw > PI.toFloat()){
+                    yaw = -PI.toFloat()
+                }
+                //yaw %= 2 * PI.toFloat()
+                println("Yaw: Acctual:${yaw} Func:${modelMatrix.getPitch()} ")
 
                 //pitch += dt
-                //println("Yaw: Acctual:${pitch} Func:${modelMatrix.getPitch()} ")
+                //println("Pitch: Acctual:${pitch} Func:${modelMatrix.getPitch()} ")
+
+                //roll += dt
+                //println("Roll: Acctual:${roll} Func:${modelMatrix.getRoll()} ")
             }
 
             velocity *= 0.99f
