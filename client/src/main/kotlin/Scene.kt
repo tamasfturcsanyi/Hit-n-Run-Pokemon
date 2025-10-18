@@ -149,6 +149,7 @@ class Scene (
 
 
   val gameObjects = ArrayList<GameObject>()
+
   init {
     gameObjects += makeCar()
     gameObjects.add(
@@ -311,6 +312,7 @@ class Scene (
     }
     if("UP" in keysPressed){
       gameObjects[0].position += forward * dt * 30.0f
+      //gameObjects[0].position += Vec3(0f,1f,0f) * dt * 30.0f
       println("UP")
     }
     if("DOWN" in keysPressed){
@@ -423,7 +425,7 @@ class Scene (
   fun normal(gl: WebGL2RenderingContext, currentFramebuffer: IFrameBuffer = defaultFramebuffer, currentCamera: PerspectiveCamera = camera){
     gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
     //drawReflectiveMaterial(gl,gameObjects[0])
-    drawReflectiveMaterial(gl,gameObjects[0])
+    //drawReflectiveMaterial(gl,gameObjects[0])
 
     currentFramebuffer.bind(gl)
 
