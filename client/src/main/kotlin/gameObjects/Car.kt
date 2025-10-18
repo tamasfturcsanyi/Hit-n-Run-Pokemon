@@ -9,9 +9,12 @@ import Shader
 import Texture2D
 import WebGL2RenderingContext
 import org.khronos.webgl.WebGLRenderingContext
+import org.khronos.webgl.get
+import vision.gears.webglmath.Mat4
 import vision.gears.webglmath.UniformProvider
 import vision.gears.webglmath.Vec3
-import kotlin.math.PI
+import vision.gears.webglmath.Vec4
+import kotlin.math.*
 
 class Car(gl: WebGL2RenderingContext) : GameObject() {
     companion object{
@@ -45,41 +48,102 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
 
     val material:Material = makeCarMaterial(gl)
     val body:GameObject = GameObject(*makeBodyGeometries(gl).map { Mesh(makeCarMaterial(gl), it) }.toTypedArray()).apply { parent = this@Car }
-    private val wheels:List<GameObject>
-    init {
-        val wheelGeometry = makeWheelGeometries(gl)
+    private val wheelGeometry = makeWheelGeometries(gl)
 
-        wheels = arrayListOf(
-            GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
-                this.parent = body
-                position.set(wheelOffsetX,wheelOffsetY,wheelOffsetZBack,1f)
-            },
-            GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
-                this.parent = body
-                position.set(wheelOffsetX,wheelOffsetY,wheelOffsetZFront,1f)
-            },
-            GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
-                this.parent = body
-                position.set(-wheelOffsetX,wheelOffsetY,wheelOffsetZFront,1f)
-                roll = PI.toFloat()
-            },
-            GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
-                this.parent = body
-                position.set(-wheelOffsetX,wheelOffsetY,wheelOffsetZBack,1f)
-                roll = PI.toFloat()
+    private val wheels:List<GameObject> = arrayListOf(
+        GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
+            this.parent = body
+            position.set(wheelOffsetX,wheelOffsetY,wheelOffsetZBack,1f)
+        },
+        GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
+            this.parent = body
+            position.set(wheelOffsetX,wheelOffsetY,wheelOffsetZFront,1f)
+        },
+        GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
+            this.parent = body
+            position.set(-wheelOffsetX,wheelOffsetY,wheelOffsetZFront,1f)
+            roll = PI.toFloat()
+        },
+        GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
+            this.parent = body
+            position.set(-wheelOffsetX,wheelOffsetY,wheelOffsetZBack,1f)
+            roll = PI.toFloat()
+        }
+    )
+
+    private val rotationPointWheel = GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray())
+
+    var drivingWheel = 0f
+    var velocity = 0f
+
+    val autoMotion = object : Motion(this) {
+        override fun invoke(
+            dt: Float,
+            t: Float,
+            keysPressed: Set<String>,
+            interactors: ArrayList<GameObject>,
+            spawn: ArrayList<GameObject>
+        ): Boolean {
+
+            velocity *= 0.99f
+
+            val forward = (Vec4(0f,0f,1f,1f) * Mat4().rotate(gameObject.yaw, Vec3(0f,1f,0f))).xyz
+
+            if("LEFT" in keysPressed){
+                drivingWheel += dt
+            }else
+            if("RIGHT" in keysPressed){
+                drivingWheel -= dt
+            }else{
+                drivingWheel *= 0.9f
             }
-        )
+
+            if("UP" in keysPressed){
+               velocity += dt * 30.0f
+            }
+            if("DOWN" in keysPressed){
+                velocity -= dt * 30.0f
+            }
+
+            drivingWheel = min(drivingWheel, 1f)
+            drivingWheel = max(drivingWheel, -1f)
+            wheels.forEach { it.yaw = drivingWheel }
+            val rotationPoint =  (Vec4((sign(drivingWheel)*2f -drivingWheel) * 100f, 0f, wheelOffsetZBack, 1f) * this@Car.modelMatrix).xyz
+            rotationPointWheel.position.set(rotationPoint)
+
+            if(abs(drivingWheel) > 0.1){
+                val t1 = Mat4().translate(-rotationPoint)
+                val r = Mat4().rotate(velocity * dt * drivingWheel * 0.1f, Vec3(0f,1f,0f))
+                val t2 = Mat4().translate(rotationPoint)
+
+                val newMat = modelMatrix * t1 * r * t2
+
+                yaw = -PI.toFloat()/2 + atan2(newMat.storage[0],newMat.storage[1])
+                position.set(newMat.storage[3], newMat.storage[7], newMat.storage[11])
+                //position.set(position.xyz1 * t1 * r * t2)
+            }else{
+                position += forward * velocity * dt
+            }
+            return true
+        }
     }
+    init {
+        move = autoMotion
+    }
+
+
 
     override fun draw(vararg uniformProviders: UniformProvider) {
         //super.draw(*uniformProviders)
         body.draw(*uniformProviders)
         wheels.forEach { it.draw(*uniformProviders) }
+        rotationPointWheel.draw(*uniformProviders)
     }
 
     override fun update() {
         super.update()
         body.update()
         wheels.forEach { it.update() }
+        rotationPointWheel.update()
     }
 }

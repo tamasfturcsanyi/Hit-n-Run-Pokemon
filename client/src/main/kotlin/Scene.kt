@@ -302,22 +302,7 @@ class Scene (
     frameCount = frameCount+1
     camera.move(dt, keysPressed)
 
-    val forward = (Vec4(0f,0f,1f,1f) * Mat4().rotate(gameObjects[0].yaw, Vec3(0f,1f,0f))).xyz
 
-    if("LEFT" in keysPressed){
-      gameObjects[0].yaw += dt
-    }
-    if("RIGHT" in keysPressed){
-      gameObjects[0].yaw -= dt
-    }
-    if("UP" in keysPressed){
-      gameObjects[0].position += forward * dt * 30.0f
-      //gameObjects[0].position += Vec3(0f,1f,0f) * dt * 30.0f
-      println("UP")
-    }
-    if("DOWN" in keysPressed){
-      gameObjects[0].position -= forward * dt * 30.0f
-    }
 
     // clear the screen
     gl.clearColor(0.3f, 0.0f, 0.3f, 1.0f)
