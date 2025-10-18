@@ -19,7 +19,7 @@ open class GameObject(vararg meshes : Mesh) : UniformProvider("gameObject") {
     addComponentsAndGatherUniforms(*meshes)
   }
 
-  fun update(){
+  open fun update(){
     modelMatrix.set().
       scale(scale).
       rotate(roll).
@@ -27,7 +27,7 @@ open class GameObject(vararg meshes : Mesh) : UniformProvider("gameObject") {
       rotate(yaw, 0.0f, 1.0f, 0.0f).
       translate(position)
     parent?.let { parent ->
-      parent.update()
+      //parent.update()
       modelMatrix *= parent.modelMatrix
     }
     modelMatrixInverse.set(modelMatrix).invert()

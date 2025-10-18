@@ -1,3 +1,4 @@
+import gameObjects.Car
 import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.HTMLDivElement
 import org.khronos.webgl.WebGLRenderingContext as GL
@@ -124,32 +125,8 @@ class Scene (
   val lightPos = Vec4(-1.0f, 1.0f, 0.5f, 0.0f)
 
   fun makeCar(): Array<GameObject> {
-    val body = GameObject(*chassisGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray())
     return arrayOf(
-      body,
-
-      GameObject(*wheelGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray()).apply {
-        this.parent = body
-        position.set(wheelOffsetX,wheelOffsetY,wheelOffsetZBack,1f)
-        move = makeSpin(this)
-      },
-      GameObject(*wheelGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray()).apply {
-        this.parent = body
-        move = makeSpin(this)
-        position.set(wheelOffsetX,wheelOffsetY,wheelOffsetZFront,1f)
-      },
-      GameObject(*wheelGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray()).apply {
-        this.parent = body
-        position.set(-wheelOffsetX,wheelOffsetY,wheelOffsetZFront,1f)
-        move = makeSpin(this)
-        roll = PI.toFloat()
-      },
-      GameObject(*wheelGeometry.map { Mesh(texturedPhongMaterial, it) }.toTypedArray()).apply {
-        this.parent = body
-        position.set(-wheelOffsetX,wheelOffsetY,wheelOffsetZBack,1f)
-        move = makeSpin(this)
-        roll = PI.toFloat()
-      }
+      Car(gl)
     )
   }
 
@@ -168,10 +145,7 @@ class Scene (
       }
   }
   }
-  val wheelOffsetX = 7f
-  val wheelOffsetY = -3f
-  val wheelOffsetZFront = 14f
-  val wheelOffsetZBack = -11f
+
 
 
   val gameObjects = ArrayList<GameObject>()
@@ -337,6 +311,7 @@ class Scene (
     }
     if("UP" in keysPressed){
       gameObjects[0].position += forward * dt * 30.0f
+      println("UP")
     }
     if("DOWN" in keysPressed){
       gameObjects[0].position -= forward * dt * 30.0f
