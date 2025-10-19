@@ -290,6 +290,8 @@ class Scene (
     bluePoke.position.set(circlerPos)
   }
 
+  val offset = Vec3(0f, 20f, -50f)
+
   private fun preRender(gl: WebGL2RenderingContext, keysPressed: Set<String>){
     val timeAtThisFrame = Date().getTime()
     val dt = (timeAtThisFrame - timeAtLastFrame).toFloat() / 1000.0f
@@ -301,6 +303,8 @@ class Scene (
     }
     frameCount = frameCount+1
     camera.move(dt, keysPressed)
+    camera.position.set(gameObjects[0].position + offset)
+    camera.up
 
 
 
