@@ -28,7 +28,7 @@ fun Mat4.getPitch(): Float {
     val m = storage
     val r20 = m[2]
     // Clamp to avoid invalid values due to floating point drift
-    val v = (-r20).coerceIn(-1f, 1f)
+    val v = (-r20)
     return -asin(v)
 }
 
@@ -37,6 +37,16 @@ fun Mat4.getRoll(): Float {
     val r21 = m[6]
     val r22 = m[10]
     return atan2(r21, r22)
+}
+
+fun Mat4.print(){
+    val m = storage
+    println(""" 
+        m00 : ${m[0]}, m01: ${m[4]}, m02: ${m[8]}, m03: ${m[12]},
+        m10 : ${m[1]}, m11: ${m[5]}, m12: ${m[9]}, m13: ${m[13]},
+        m20 : ${m[2]}, m21: ${m[6]}, m22: ${m[10]}, m23: ${m[14]},
+        m30 : ${m[3]}, m31: ${m[7]}, m32: ${m[11]}, m33: ${m[15]}
+    """.trimIndent())
 }
 
 
@@ -118,7 +128,8 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
                     yaw = -PI.toFloat()
                 }
                 //yaw %= 2 * PI.toFloat()
-                println("Yaw: Acctual:${yaw} Func:${modelMatrix.getPitch()} ")
+                //println("Yaw: Acctual:${yaw} Func:${modelMatrix.getPitch()} ")
+                //modelMatrix.print()
 
                 //pitch += dt
                 //println("Pitch: Acctual:${pitch} Func:${modelMatrix.getPitch()} ")
@@ -147,21 +158,23 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
                 velocity -= dt * 30.0f
             }
 
-            drivingWheel = min(drivingWheel, 1f)
-            drivingWheel = max(drivingWheel, -1f)
+            drivingWheel =  drivingWheel.coerceIn(-1f, 1f)
             wheels.forEach { it.yaw = drivingWheel }
-            //val rotationPoint =  (Vec4((sign(drivingWheel)*2f -drivingWheel) * 100f, 0f, wheelOffsetZBack, 1f) * this@Car.modelMatrix).xyz
-            val rotationPoint =  Vec3(100f,0f,0f)
+            val relativeX = (sign(drivingWheel)*2f -drivingWheel) * 100f
+            val rotationPoint =  (Vec4(relativeX, 0f, wheelOffsetZBack, 1f) * this@Car.modelMatrix).xyz
+            //val rotationPoint =  Vec3(100f,0f,0f)
             rotationPointWheel.position.set(rotationPoint)
 
             if(abs(drivingWheel) > 0.1){
                 val t1 = Mat4().translate(-rotationPoint)
-                val r = Mat4().rotate(velocity * dt * drivingWheel * 0.1f, Vec3(0f,1f,0f))
+                val angularVelocity = velocity * dt  / (relativeX)
+                val r = Mat4().rotate(angularVelocity, Vec3(0f,1f,0f))
                 val t2 = Mat4().translate(rotationPoint)
 
                 val newMat = modelMatrix * t1 * r * t2
 
-                yaw = -PI.toFloat()/2 + atan2(newMat.storage[0],newMat.storage[1])
+                yaw += angularVelocity
+                //-PI.toFloat()/2 + atan2(newMat.storage[0],newMat.storage[1])
                 position.set(newMat.storage[3], newMat.storage[7], newMat.storage[11])
                 //position.set(position.xyz1 * t1 * r * t2)s
             }else{
