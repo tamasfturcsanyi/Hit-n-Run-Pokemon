@@ -94,6 +94,7 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
 
     var drivingWheel = 0f
     var velocity = 0f
+    var wheelsTurned = false
 
     val autoMotion = object : Motion(this) {
         override fun invoke(
@@ -129,40 +130,44 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
             wheels.forEach { it.pitch += velocity / 3f * dt }
 
 
-            val wheelDiff = (wheelOffsetZFront - wheelOffsetZBack)
-            val relativeX = tan(PI.toFloat()/2 - drivingWheel) * wheelDiff
-            val leftWheelRotation = atan(wheelDiff / (relativeX - wheelOffsetX))
-            val rightWheelRotation = atan(wheelDiff / (relativeX + wheelOffsetX))
-            val rotationPoint =  (Vec4(relativeX, 0f, wheelOffsetZBack, 1f) * this@Car.modelMatrix).xyz
-            rotationPointWheel.position.set(rotationPoint)
-            for ((index, orb) in orbs.withIndex()){
-                val i:Float = index+1f
-                val part = i / 10f
-                orb.position.x = tan(PI.toFloat()/2 - drivingWheel) * (wheelDiff * part)
-                orb.position.z = wheelOffsetZFront - wheelDiff * part
-            }
-
-            if(abs(drivingWheel) > 0.01){
-                wheels[1].yaw = leftWheelRotation
-                wheels[2].yaw = rightWheelRotation
-
-                val t1 = Mat4().translate(-rotationPoint)
-                val angularVelocity = velocity * dt  / (relativeX)
-                val r = Mat4().rotate(angularVelocity, Vec3(0f,1f,0f))
-                val t2 = Mat4().translate(rotationPoint)
-
-                val newMat = modelMatrix * t1 * r * t2
-
-                yaw += angularVelocity
-                //-PI.toFloat()/2 + atan2(newMat.storage[0],newMat.storage[1])
-                position.set(newMat.storage[3], newMat.storage[7], newMat.storage[11])
-                //position.set(position.xyz1 * t1 * r * t2)s
+            wheelsTurned = abs(drivingWheel) > 0.05
+            if(wheelsTurned){
+                turnWheels(dt)
             }else{
                 position += forward * velocity * dt
             }
             return true
         }
     }
+
+    private fun turnWheels(dt: Float) {
+        val wheelDiff = (wheelOffsetZFront - wheelOffsetZBack)
+        val relativeX = tan(PI.toFloat() / 2 - drivingWheel) * wheelDiff
+        val leftWheelRotation = atan(wheelDiff / (relativeX - wheelOffsetX))
+        val rightWheelRotation = atan(wheelDiff / (relativeX + wheelOffsetX))
+        val rotationPoint = (Vec4(relativeX, 0f, wheelOffsetZBack, 1f) * this@Car.modelMatrix).xyz
+
+        wheels[1].yaw = leftWheelRotation
+        wheels[2].yaw = rightWheelRotation
+        rotationPointWheel.position.set(rotationPoint)
+        for ((index, orb) in orbs.withIndex()) {
+            val i: Float = index + 1f
+            val part = i / 10f
+            orb.position.x = tan(PI.toFloat() / 2 - drivingWheel) * (wheelDiff * part)
+            orb.position.z = wheelOffsetZFront - wheelDiff * part
+        }
+
+        val t1 = Mat4().translate(-rotationPoint)
+        val angularVelocity = velocity * dt / (relativeX)
+        val r = Mat4().rotate(angularVelocity, Vec3(0f, 1f, 0f))
+        val t2 = Mat4().translate(rotationPoint)
+
+        val newMat = modelMatrix * t1 * r * t2
+
+        yaw += angularVelocity
+        position.set(newMat.storage[3], newMat.storage[7], newMat.storage[11])
+    }
+
     init {
         move = autoMotion
         position.y = 6f
@@ -171,11 +176,12 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
 
 
     override fun draw(vararg uniformProviders: UniformProvider) {
-        //super.draw(*uniformProviders)
         body.draw(*uniformProviders)
         wheels.forEach { it.draw(*uniformProviders) }
-        orbs.forEach { it.draw(*uniformProviders) }
-        rotationPointWheel.draw(*uniformProviders)
+        if(wheelsTurned){
+            orbs.forEach { it.draw(*uniformProviders) }
+            rotationPointWheel.draw(*uniformProviders)
+        }
     }
 
     override fun update() {
