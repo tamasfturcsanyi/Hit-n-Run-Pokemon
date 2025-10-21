@@ -140,10 +140,22 @@ class Scene (
   val gameObjects = ArrayList<GameObject>()
   private val car = makeCar()
   private val blue = GameObject(*exhibitGeometries.map { Mesh(phongMaterial2, it) }.toTypedArray())
-  private val steeringWheelMesh = Mesh(texturedMaterial, TexturedQuadGeometry(gl))
-  private val steeringWheel = GameObject(steeringWheelMesh).apply {
-    this.scale.set(0.1f,0.1f,0.1f)
-    this.position.x = 0.5f
+  private val steeringWheel = GameObject(Mesh(texturedMaterial, TexturedQuadGeometry(gl)))
+
+  init {
+    steeringWheel.scale.set(0.5f,0.5f,0.5f)
+  }
+
+  private fun updateSteeringWheel(){
+    steeringWheel.roll = car.drivingWheel * 8f
+    steeringWheel.update()
+  }
+
+  private fun resizeSteeringWheel(){
+    val x = -1 + (canvas.width + 512f)/1024f
+    val y = 1 - (canvas.height + 512f)/1024f
+    steeringWheel.position.x = x
+    steeringWheel.position.y = y
   }
 
   init {
@@ -283,6 +295,8 @@ class Scene (
     showMesh.apply {
       this["averagedFrame"]?.set(framebuffers[2].targets[0])
     }
+
+    resizeSteeringWheel()
   }
 
   val clockPos = Vec4(-8f,4f,0f,0f)
@@ -338,8 +352,7 @@ class Scene (
     killList.forEach{ gameObjects.remove(it) }
     spawn.forEach{ gameObjects.add(it) }
     gameObjects.forEach { it.update() }
-    steeringWheel.roll = car.drivingWheel * 8f
-    steeringWheel.update()
+    updateSteeringWheel()
 
     blurMesh.apply {
       this["weight"]?.set(1.0f/10f)
