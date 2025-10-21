@@ -115,7 +115,7 @@ class Scene (
 
   val lightPos = Vec4(-1.0f, 1.0f, 0.5f, 0.0f)
 
-  fun makeCar(): GameObject {
+  fun makeCar(): Car {
       return Car(gl)
   }
 
@@ -140,7 +140,11 @@ class Scene (
   val gameObjects = ArrayList<GameObject>()
   private val car = makeCar()
   private val blue = GameObject(*exhibitGeometries.map { Mesh(phongMaterial2, it) }.toTypedArray())
-  private val steeringWheel = GameObject(Mesh(texturedMaterial, TexturedQuadGeometry(gl)))
+  private val steeringWheelMesh = Mesh(texturedMaterial, TexturedQuadGeometry(gl))
+  private val steeringWheel = GameObject(steeringWheelMesh).apply {
+    this.scale.set(0.1f,0.1f,0.1f)
+    this.position.x = 0.5f
+  }
 
   init {
     gameObjects += car
@@ -254,6 +258,7 @@ class Scene (
   fun resize(gl : WebGL2RenderingContext, canvas : HTMLCanvasElement) {
     gl.viewport(0, 0, canvas.width, canvas.height)
     camera.setAspectRatio(canvas.width.toFloat() / canvas.height.toFloat())
+    hudCamera.setAspectRatio(canvas.width.toFloat() / canvas.height.toFloat())
 
     defaultFramebuffer = DefaultFramebuffer(canvas.width, canvas.height)
     postProcFramebuffer = Framebuffer(gl,1,canvas.width,canvas.height)
@@ -333,6 +338,8 @@ class Scene (
     killList.forEach{ gameObjects.remove(it) }
     spawn.forEach{ gameObjects.add(it) }
     gameObjects.forEach { it.update() }
+    steeringWheel.roll = car.drivingWheel * 8f
+    steeringWheel.update()
 
     blurMesh.apply {
       this["weight"]?.set(1.0f/10f)
