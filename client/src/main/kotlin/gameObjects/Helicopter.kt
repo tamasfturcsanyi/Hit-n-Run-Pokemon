@@ -4,6 +4,7 @@ import GameObject
 import vision.gears.webglmath.UniformProvider
 import vision.gears.webglmath.Vec3
 import kotlin.math.PI
+import kotlin.math.atan2
 import kotlin.math.exp
 
 class Helicopter(val car: Car) : GameObject() {
@@ -31,7 +32,8 @@ class Helicopter(val car: Car) : GameObject() {
             interactors: ArrayList<GameObject>,
             spawn: ArrayList<GameObject>
         ): Boolean {
-            force.set((car.position + offset) - gameObject.position)
+            val targetPos = ((offset).xyz1 * car.modelMatrix).xyz
+            force.set(targetPos - gameObject.position)
 
             momentum += force * dt
             velocity.set(momentum * invMass)
@@ -39,8 +41,8 @@ class Helicopter(val car: Car) : GameObject() {
             position += velocity * dt
             momentum *= exp(-dt * dragC * invMass)
 
-
-            torque = ((PI.toFloat() + car.yaw) - gameObject.yaw)
+            val targetYaw = PI.toFloat() + atan2(targetPos.x - gameObject.position.x,targetPos.z - gameObject.position.z)
+            torque = targetYaw - gameObject.yaw
 
             angularMomentum += torque * dt
             angularVelocity = angularMomentum * invMass
