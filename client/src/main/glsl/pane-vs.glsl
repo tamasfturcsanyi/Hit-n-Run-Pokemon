@@ -23,8 +23,8 @@ void main(void) {
   modelPosition = vertexPosition;
   gl_Position = vertexPosition * gameObject.modelMatrix * camera.viewProjMatrix;
   worldPosition = gl_Position;
-  float size = 1024.0;
+  float size = 1.0;
   //float size = 256.0;
-  texCoord = vec4(modelPosition.x/size,modelPosition.z/size,modelPosition.y,modelPosition.w);
+  texCoord = vec4(modelPosition.x,modelPosition.z,modelPosition.y,modelPosition.w * size);
   // leosztottam 16-tal, hogy nagyobb legyen a texture
 }

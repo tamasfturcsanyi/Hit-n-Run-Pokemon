@@ -1,5 +1,6 @@
 import gameObjects.Car
 import gameObjects.Helicopter
+import org.khronos.webgl.WebGLRenderingContext
 import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.HTMLDivElement
 import org.khronos.webgl.WebGLRenderingContext as GL
@@ -76,6 +77,8 @@ class Scene (
   val exhibitGeometries = jsonLoader.loadGeometries(gl, "media/json/slowpoke/Slowpoke.json")
   val sphereGeometry = jsonLoader.loadGeometries(gl, "media/json/sphere.json")
   val balloonGeometry = jsonLoader.loadGeometries(gl, "media/json/balloon.json")
+  val treeGeometry = jsonLoader.loadGeometries(gl, "media/json/tree.json")
+  val smoothTreeGeometry = jsonLoader.loadGeometries(gl, "media/json/smoothtree.json")
 
   val vsTransform = Shader(gl, GL.VERTEX_SHADER, "transform-vs.glsl")
   val fsPhong = Shader(gl, GL.FRAGMENT_SHADER, "phong-fs.glsl")
@@ -136,11 +139,30 @@ class Scene (
   }
   }
 
+  private fun makeTreeMaterial(): Material {
 
+    val fsTexturedPhong = Shader(gl, WebGLRenderingContext.FRAGMENT_SHADER, "textured_phong-fs.glsl")
+    val vsTransform = Shader(gl, WebGLRenderingContext.VERTEX_SHADER, "transform-vs.glsl")
+    val texturedPhongProgram = Program(gl,vsTransform,fsTexturedPhong)
+
+    val treeMaterial = Material(texturedPhongProgram).apply {
+      this["colorTexture"]?.set(Texture2D(gl,"media/json/tree.png"))
+      this["kd"]?.set(Vec3(0.3f, 0.3f, 0.3f))
+      this["ks"]?.set(Vec3(0.01f, .01f, 0.01f))
+      this["shininess"]?.set(100f)
+    }
+
+    return treeMaterial
+  }
 
   val gameObjects = ArrayList<GameObject>()
   private val car = makeCar()
   private val helicopter = Helicopter(car)
+  private val tree = GameObject(*treeGeometry.map { Mesh(makeTreeMaterial(), it) }.toTypedArray())
+  private val smoothTree = GameObject(*smoothTreeGeometry.map { Mesh(makeTreeMaterial(), it) }.toTypedArray())
+  init {
+      smoothTree.position.y = 3f
+  }
   private val blue = GameObject(*exhibitGeometries.map { Mesh(phongMaterial2, it) }.toTypedArray())
   private val steeringWheel = GameObject(Mesh(texturedMaterial, TexturedQuadGeometry(gl)))
 
@@ -163,6 +185,8 @@ class Scene (
   init {
     gameObjects += car
     gameObjects += helicopter
+    //gameObjects += tree
+    gameObjects += smoothTree
     gameObjects.add(
       GameObject(*balloonGeometry.map { Mesh(phongMaterial2, it) }.toTypedArray()).apply {
         position.set(50f,100f,30f,1f)
@@ -248,17 +272,39 @@ class Scene (
     }
   )
 
-  val vsPane = Shader(gl, GL.VERTEX_SHADER, "pane-vs.glsl")
-  val paneTexture2D = Texture2D(gl,"media/square_city_road.jpg")
+  private fun makeInfinitePane(): GameObject {
+    val vsPane = Shader(gl, GL.VERTEX_SHADER, "pane-vs.glsl")
+    val paneTexture2D = Texture2D(gl,"media/square_city_road.jpg")
+    val paneProgram = Program(gl,vsPane,fsTextured)
+    val paneMaterial = Material(paneProgram).apply {
+      this["colorTexture"]?.set( paneTexture2D )
+    }
+    val paneGeometry = InfinitePane(gl)
+    val paneMesh = Mesh(paneMaterial,paneGeometry )
 
-  val paneProgram = Program(gl,vsPane,fsTextured)
-  val paneMaterial = Material(paneProgram).apply {
-    this["colorTexture"]?.set( paneTexture2D )
+    return GameObject(paneMesh)
   }
-  val infinitePane = InfinitePane(gl)
-  val paneMesh = Mesh(paneMaterial, infinitePane)
+
+  private fun makeQuad(size:Float): GameObject {
+    val paneTexture2D = Texture2D(gl,"media/square_city_road.jpg")
+
+    val paneProgram = Program(gl,vsTransform,fsTextured)
+    val paneMaterial = Material(paneProgram).apply {
+      this["colorTexture"]?.set( paneTexture2D )
+    }
+    //val infinitePane = InfinitePane(gl)
+    val paneGeometry = TexturedQuadGeometry(gl)
+    val paneMesh = Mesh(paneMaterial,paneGeometry )
+
+    val pane = GameObject(paneMesh)
+      pane.pitch += PI.toFloat()/2
+      pane.position.y = size/2f
+      pane.scale.set(size,size,size)
+    return pane
+  }
+
   init {
-    gameObjects.add(GameObject(paneMesh))
+    gameObjects.add(makeQuad(250f))
   }
 
   val timeAtFirstFrame = Date().getTime()
@@ -336,7 +382,7 @@ class Scene (
     //camera.position.set((car.position + offset))
     //camera.position += ((car.position + offset) - camera.position  )/0.9f
     camera.position.set(helicopter.position)
-    camera.yaw = helicopter.yaw
+    camera.lookAt(car.position)
     camera.update()
 
 
