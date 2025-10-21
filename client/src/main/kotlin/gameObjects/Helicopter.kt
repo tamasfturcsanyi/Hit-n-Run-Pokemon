@@ -32,8 +32,9 @@ class Helicopter(val car: Car) : GameObject() {
             interactors: ArrayList<GameObject>,
             spawn: ArrayList<GameObject>
         ): Boolean {
-            val targetPos = ((offset).xyz1 * car.modelMatrix).xyz
+            val targetPos = car.position + ((offset).xyz0 * car.modelMatrix).xyz
             force.set(targetPos - gameObject.position)
+            force *= 2f
 
             momentum += force * dt
             velocity.set(momentum * invMass)
@@ -41,7 +42,8 @@ class Helicopter(val car: Car) : GameObject() {
             position += velocity * dt
             momentum *= exp(-dt * dragC * invMass)
 
-            val targetYaw = PI.toFloat() + atan2(targetPos.x - gameObject.position.x,targetPos.z - gameObject.position.z)
+            var targetYaw = PI.toFloat() + car.yaw - yaw
+            //var targetYaw = PI.toFloat() + atan2(car.position.x - gameObject.position.x,car.position.z - gameObject.position.z)
             torque = targetYaw - gameObject.yaw
 
             angularMomentum += torque * dt
