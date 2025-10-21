@@ -27,7 +27,7 @@ fun Mat4.print(){
 }
 
 
-private const val CAR_SPEED = 60.0f
+private const val CAR_SPEED = 100.0f
 
 class Car(gl: WebGL2RenderingContext) : GameObject() {
     companion object{
@@ -114,7 +114,7 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
             if("RIGHT" in keysPressed){
                 drivingWheel -= dt
             }else{
-                drivingWheel *= 0.9f
+                //drivingWheel *= 0.9f
             }
 
             if("UP" in keysPressed){
@@ -131,9 +131,7 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
 
             val wheelDiff = (wheelOffsetZFront - wheelOffsetZBack)
             val relativeX = tan(PI.toFloat()/2 - drivingWheel) * wheelDiff
-            //val relativeX = (sign(drivingWheel)*2f -drivingWheel) * 100f
             val rotationPoint =  (Vec4(relativeX, 0f, wheelOffsetZBack, 1f) * this@Car.modelMatrix).xyz
-            //val rotationPoint =  Vec3(100f,0f,0f)
             rotationPointWheel.position.set(rotationPoint)
             for ((index, orb) in orbs.withIndex()){
                 val i:Float = index+1f
