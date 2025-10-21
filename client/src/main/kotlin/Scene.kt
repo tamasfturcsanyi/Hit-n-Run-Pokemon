@@ -124,10 +124,8 @@ class Scene (
 
   val lightPos = Vec4(-1.0f, 1.0f, 0.5f, 0.0f)
 
-  fun makeCar(): Array<GameObject> {
-    return arrayOf(
-      Car(gl)
-    )
+  fun makeCar(): GameObject {
+      return Car(gl)
   }
 
   fun makeSpin(gameObject: GameObject): GameObject.Motion {
@@ -149,9 +147,11 @@ class Scene (
 
 
   val gameObjects = ArrayList<GameObject>()
+  private val car = makeCar()
+  private val blue = GameObject(*exhibitGeometries.map { Mesh(phongMaterial2, it) }.toTypedArray())
 
   init {
-    gameObjects += makeCar()
+    gameObjects += car
     gameObjects.add(
       GameObject(*balloonGeometry.map { Mesh(phongMaterial2, it) }.toTypedArray()).apply {
         position.set(50f,100f,30f,1f)
@@ -175,7 +175,7 @@ class Scene (
       }
     }
 
-    gameObjects += GameObject(*exhibitGeometries.map { Mesh(phongMaterial2, it) }.toTypedArray())
+    gameObjects += blue
   }
 
   val lights = Array<Light>(1) { Light(it) }
@@ -236,6 +236,18 @@ class Scene (
     }
   )
 
+  val vsPane = Shader(gl, GL.VERTEX_SHADER, "pane-vs.glsl")
+  val paneTexture2D = Texture2D(gl,"media/road.jpg")
+
+  val paneProgram = Program(gl,vsPane,fsTextured)
+  val paneMaterial = Material(paneProgram).apply {
+    this["colorTexture"]?.set( paneTexture2D )
+  }
+  val infinitePane = InfinitePane(gl)
+  val paneMesh = Mesh(paneMaterial, infinitePane)
+  init {
+    gameObjects.add(GameObject(paneMesh))
+  }
 
   val timeAtFirstFrame = Date().getTime()
   var timeAtLastFrame =  timeAtFirstFrame
@@ -280,7 +292,7 @@ class Scene (
   val circlerPos = clockPos
 
   private fun animateBluePoke(delta: Float) {
-    val bluePoke = gameObjects.last()
+    val bluePoke = blue
     if(currentMode == RenderModes.FOCUS){
       bluePoke.position.set(camera.position + camera.ahead * (focalDistance + FOCUS_ADJUSTMENT))
       return
@@ -303,7 +315,7 @@ class Scene (
     }
     frameCount = frameCount+1
     camera.move(dt, keysPressed)
-    camera.position.set(gameObjects[0].position + offset)
+    camera.position.set(car.position + offset)
     camera.up
 
 

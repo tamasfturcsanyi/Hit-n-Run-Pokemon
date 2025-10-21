@@ -16,29 +16,6 @@ import vision.gears.webglmath.Vec3
 import vision.gears.webglmath.Vec4
 import kotlin.math.*
 
-
-fun Mat4.getYaw(): Float {
-    val m = storage
-    val r00 = m[0]
-    val r10 = m[1]
-    return atan2(r10, r00)
-}
-
-fun Mat4.getPitch(): Float {
-    val m = storage
-    val r20 = m[2]
-    // Clamp to avoid invalid values due to floating point drift
-    val v = (-r20)
-    return -asin(v)
-}
-
-fun Mat4.getRoll(): Float {
-    val m = storage
-    val r21 = m[6]
-    val r22 = m[10]
-    return atan2(r21, r22)
-}
-
 fun Mat4.print(){
     val m = storage
     println(""" 
@@ -49,6 +26,8 @@ fun Mat4.print(){
     """.trimIndent())
 }
 
+
+private const val CAR_SPEED = 60.0f
 
 class Car(gl: WebGL2RenderingContext) : GameObject() {
     companion object{
@@ -152,10 +131,10 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
             }
 
             if("UP" in keysPressed){
-               velocity += dt * 30.0f
+               velocity += dt * CAR_SPEED
             }
             if("DOWN" in keysPressed){
-                velocity -= dt * 30.0f
+                velocity -= dt * CAR_SPEED
             }
 
             drivingWheel =  drivingWheel.coerceIn(-1f, 1f)
@@ -185,6 +164,7 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
     }
     init {
         move = autoMotion
+        position.y = 6f
     }
 
 
