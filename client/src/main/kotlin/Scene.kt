@@ -314,9 +314,13 @@ class Scene (
       frameCount = 0
     }
     frameCount = frameCount+1
+    camera.position.set(offset)
     camera.move(dt, keysPressed)
-    camera.position.set(car.position + offset)
-    camera.up
+    offset.set(camera.position)
+    //val weight = 0.8f
+    camera.position.set((car.position + offset))
+    //camera.position += ((car.position + offset) - camera.position  )/0.9f
+    camera.update()
 
 
 

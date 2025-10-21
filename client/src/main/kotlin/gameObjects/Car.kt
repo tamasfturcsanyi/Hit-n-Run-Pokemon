@@ -57,11 +57,13 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
             return carMaterial
         }
 
+        private fun makeSphereGeometries(gl: WebGL2RenderingContext) = jsonLoader.loadGeometries(gl, "media/json/sphere.json")
     }
 
     val material:Material = makeCarMaterial(gl)
     val body:GameObject = GameObject(*makeBodyGeometries(gl).map { Mesh(makeCarMaterial(gl), it) }.toTypedArray()).apply { parent = this@Car }
     private val wheelGeometry = makeWheelGeometries(gl)
+    private val sphereGeometry = makeSphereGeometries(gl)
 
     private val wheels:List<GameObject> = arrayListOf(
         GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
@@ -86,6 +88,10 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
 
     private val rotationPointWheel = GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray())
 
+    private val orbs:List<GameObject> = List(10) { _ -> GameObject(*sphereGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
+        this.parent = this@Car
+    } }
+
     var drivingWheel = 0f
     var velocity = 0f
 
@@ -97,25 +103,6 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
             interactors: ArrayList<GameObject>,
             spawn: ArrayList<GameObject>
         ): Boolean {
-
-            if("SPACE" in keysPressed){
-                yaw += dt
-//                if(yaw > 2f * PI.toFloat()){
-//                    yaw = 0f
-//                }
-                if(yaw > PI.toFloat()){
-                    yaw = -PI.toFloat()
-                }
-                //yaw %= 2 * PI.toFloat()
-                //println("Yaw: Acctual:${yaw} Func:${modelMatrix.getPitch()} ")
-                //modelMatrix.print()
-
-                //pitch += dt
-                //println("Pitch: Acctual:${pitch} Func:${modelMatrix.getPitch()} ")
-
-                //roll += dt
-                //println("Roll: Acctual:${roll} Func:${modelMatrix.getRoll()} ")
-            }
 
             velocity *= 0.99f
 
@@ -137,12 +124,22 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
                 velocity -= dt * CAR_SPEED
             }
 
-            drivingWheel =  drivingWheel.coerceIn(-1f, 1f)
-            wheels.forEach { it.yaw = drivingWheel }
-            val relativeX = (sign(drivingWheel)*2f -drivingWheel) * 100f
+            drivingWheel =  drivingWheel.coerceIn(-PI.toFloat()/4f, PI.toFloat()/4f)
+            wheels[1].yaw = drivingWheel
+            wheels[2].yaw = drivingWheel
+
+
+            val relativeX = tan(PI.toFloat()/2 - drivingWheel) * (wheelOffsetZFront - wheelOffsetZBack)
+            //val relativeX = (sign(drivingWheel)*2f -drivingWheel) * 100f
             val rotationPoint =  (Vec4(relativeX, 0f, wheelOffsetZBack, 1f) * this@Car.modelMatrix).xyz
             //val rotationPoint =  Vec3(100f,0f,0f)
             rotationPointWheel.position.set(rotationPoint)
+            for ((index, orb) in orbs.withIndex()){
+                val i:Float = index+1f
+                val part = i / 10f
+                orb.position.x = tan(PI.toFloat()/2 - drivingWheel) * (wheelOffsetX * part)
+                //orb.position.z =
+            }
 
             if(abs(drivingWheel) > 0.1){
                 val t1 = Mat4().translate(-rotationPoint)
@@ -173,6 +170,7 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
         //super.draw(*uniformProviders)
         body.draw(*uniformProviders)
         wheels.forEach { it.draw(*uniformProviders) }
+        orbs.forEach { it.draw(*uniformProviders) }
         rotationPointWheel.draw(*uniformProviders)
     }
 
