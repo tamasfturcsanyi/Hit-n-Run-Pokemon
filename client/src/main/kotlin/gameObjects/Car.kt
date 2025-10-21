@@ -125,12 +125,14 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
             }
 
             drivingWheel =  drivingWheel.coerceIn(-PI.toFloat()/4f, PI.toFloat()/4f)
-            wheels[1].yaw = drivingWheel
-            wheels[2].yaw = drivingWheel
+
+            wheels.forEach { it.pitch += velocity / 3f * dt }
 
 
             val wheelDiff = (wheelOffsetZFront - wheelOffsetZBack)
             val relativeX = tan(PI.toFloat()/2 - drivingWheel) * wheelDiff
+            val leftWheelRotation = atan(wheelDiff / (relativeX - wheelOffsetX))
+            val rightWheelRotation = atan(wheelDiff / (relativeX + wheelOffsetX))
             val rotationPoint =  (Vec4(relativeX, 0f, wheelOffsetZBack, 1f) * this@Car.modelMatrix).xyz
             rotationPointWheel.position.set(rotationPoint)
             for ((index, orb) in orbs.withIndex()){
@@ -140,7 +142,10 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
                 orb.position.z = wheelOffsetZFront - wheelDiff * part
             }
 
-            if(abs(drivingWheel) > 0.1){
+            if(abs(drivingWheel) > 0.01){
+                wheels[1].yaw = leftWheelRotation
+                wheels[2].yaw = rightWheelRotation
+
                 val t1 = Mat4().translate(-rotationPoint)
                 val angularVelocity = velocity * dt  / (relativeX)
                 val r = Mat4().rotate(angularVelocity, Vec3(0f,1f,0f))

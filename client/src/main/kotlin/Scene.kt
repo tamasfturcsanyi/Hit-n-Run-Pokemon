@@ -24,9 +24,9 @@ class Scene (
     val canvas : HTMLCanvasElement
 ) : UniformProvider("scene") {
 
-  lateinit var defaultFramebuffer : DefaultFramebuffer
-  lateinit var postProcFramebuffer: Framebuffer
-  lateinit var horizontalMinMaxFramebuffer: Framebuffer
+  private lateinit var defaultFramebuffer : DefaultFramebuffer
+  private lateinit var postProcFramebuffer: Framebuffer
+  private lateinit var horizontalMinMaxFramebuffer: Framebuffer
 
   lateinit var framebuffers: Array<Framebuffer>
 
