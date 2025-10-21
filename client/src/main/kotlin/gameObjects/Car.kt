@@ -29,7 +29,7 @@ fun Mat4.print(){
 
 private const val CAR_SPEED = 100.0f
 
-class Car(gl: WebGL2RenderingContext) : GameObject() {
+class  Car(gl: WebGL2RenderingContext) : GameObject() {
     companion object{
         val jsonLoader = JsonLoader()
 

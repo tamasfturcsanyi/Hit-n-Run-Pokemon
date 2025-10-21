@@ -1,4 +1,5 @@
 import gameObjects.Car
+import gameObjects.Helicopter
 import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.HTMLDivElement
 import org.khronos.webgl.WebGLRenderingContext as GL
@@ -139,6 +140,7 @@ class Scene (
 
   val gameObjects = ArrayList<GameObject>()
   private val car = makeCar()
+  private val helicopter = Helicopter(car)
   private val blue = GameObject(*exhibitGeometries.map { Mesh(phongMaterial2, it) }.toTypedArray())
   private val steeringWheel = GameObject(Mesh(texturedMaterial, TexturedQuadGeometry(gl)))
 
@@ -160,6 +162,7 @@ class Scene (
 
   init {
     gameObjects += car
+    gameObjects += helicopter
     gameObjects.add(
       GameObject(*balloonGeometry.map { Mesh(phongMaterial2, it) }.toTypedArray()).apply {
         position.set(50f,100f,30f,1f)
@@ -246,7 +249,7 @@ class Scene (
   )
 
   val vsPane = Shader(gl, GL.VERTEX_SHADER, "pane-vs.glsl")
-  val paneTexture2D = Texture2D(gl,"media/road.jpg")
+  val paneTexture2D = Texture2D(gl,"media/square_city_road.jpg")
 
   val paneProgram = Program(gl,vsPane,fsTextured)
   val paneMaterial = Material(paneProgram).apply {
@@ -326,12 +329,14 @@ class Scene (
       frameCount = 0
     }
     frameCount = frameCount+1
-    camera.position.set(offset)
-    camera.move(dt, keysPressed)
-    offset.set(camera.position)
+    //camera.position.set(offset)
+    //camera.move(dt, keysPressed)
+    //offset.set(camera.position)
     //val weight = 0.8f
-    camera.position.set((car.position + offset))
+    //camera.position.set((car.position + offset))
     //camera.position += ((car.position + offset) - camera.position  )/0.9f
+    camera.position.set(helicopter.position)
+    camera.yaw = helicopter.yaw
     camera.update()
 
 
