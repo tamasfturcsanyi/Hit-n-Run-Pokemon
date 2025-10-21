@@ -129,7 +129,8 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
             wheels[2].yaw = drivingWheel
 
 
-            val relativeX = tan(PI.toFloat()/2 - drivingWheel) * (wheelOffsetZFront - wheelOffsetZBack)
+            val wheelDiff = (wheelOffsetZFront - wheelOffsetZBack)
+            val relativeX = tan(PI.toFloat()/2 - drivingWheel) * wheelDiff
             //val relativeX = (sign(drivingWheel)*2f -drivingWheel) * 100f
             val rotationPoint =  (Vec4(relativeX, 0f, wheelOffsetZBack, 1f) * this@Car.modelMatrix).xyz
             //val rotationPoint =  Vec3(100f,0f,0f)
@@ -137,8 +138,8 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
             for ((index, orb) in orbs.withIndex()){
                 val i:Float = index+1f
                 val part = i / 10f
-                orb.position.x = tan(PI.toFloat()/2 - drivingWheel) * (wheelOffsetX * part)
-                //orb.position.z =
+                orb.position.x = tan(PI.toFloat()/2 - drivingWheel) * (wheelDiff * part)
+                orb.position.z = wheelOffsetZFront - wheelDiff * part
             }
 
             if(abs(drivingWheel) > 0.1){
@@ -179,5 +180,6 @@ class Car(gl: WebGL2RenderingContext) : GameObject() {
         body.update()
         wheels.forEach { it.update() }
         rotationPointWheel.update()
+        orbs.forEach { it.update() }
     }
 }
