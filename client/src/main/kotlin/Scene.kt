@@ -75,8 +75,6 @@ class Scene (
   val exhibitGeometries = jsonLoader.loadGeometries(gl, "media/json/slowpoke/Slowpoke.json")
   val sphereGeometry = jsonLoader.loadGeometries(gl, "media/json/sphere.json")
   val balloonGeometry = jsonLoader.loadGeometries(gl, "media/json/balloon.json")
-  val chassisGeometry = jsonLoader.loadGeometries(gl, "media/json/chevy/chassis.json")
-  val wheelGeometry = jsonLoader.loadGeometries(gl,"media/json/chevy/wheel.json")
 
   val vsTransform = Shader(gl, GL.VERTEX_SHADER, "transform-vs.glsl")
   val fsPhong = Shader(gl, GL.FRAGMENT_SHADER, "phong-fs.glsl")
@@ -93,22 +91,15 @@ class Scene (
     this["shininess"]?.set(15f)
   }
 
-  val fsTexturedPhong = Shader(gl, GL.FRAGMENT_SHADER, "textured_phong-fs.glsl")
-  val texturedPhonProgram = Program(gl,vsTransform,fsTexturedPhong)
 
 
-  val texturedPhongMaterial = Material(texturedPhonProgram).apply {
-    this["colorTexture"]?.set(Texture2D(gl,"media/json/chevy/chevy.png"))
-    this["kd"]?.set(Vec3(0.3f, 0.3f, 0.3f))
-    this["ks"]?.set(Vec3(0.1f, .1f, 0.1f))
-    this["shininess"]?.set(50f)
-  }
+  val vsTrafo = Shader(gl,GL.VERTEX_SHADER, "trafo-vs.glsl")
 
-
+  val fs2DTextured = Shader(gl, GL.FRAGMENT_SHADER, "2Dtextured-fs.glsl")
   val fsTextured = Shader(gl, GL.FRAGMENT_SHADER, "textured-fs.glsl")
-  val texturedProgram = Program(gl,vsTransform,fsTextured)
+  val texturedProgram = Program(gl,vsTrafo,fs2DTextured)
   val texturedMaterial = Material(texturedProgram).apply {
-    this["colorTexture"]?.set(Texture2D(gl,"media/json/chevy/chevy.png"))
+    this["colorTexture"]?.set(Texture2D(gl,"media/steeringWheel.png"))
   }
 
   val fsEnvmapped = Shader(gl, GL.FRAGMENT_SHADER, "envmapped-fs.glsl")
@@ -149,6 +140,7 @@ class Scene (
   val gameObjects = ArrayList<GameObject>()
   private val car = makeCar()
   private val blue = GameObject(*exhibitGeometries.map { Mesh(phongMaterial2, it) }.toTypedArray())
+  private val steeringWheel = GameObject(Mesh(texturedMaterial, TexturedQuadGeometry(gl)))
 
   init {
     gameObjects += car
@@ -185,6 +177,7 @@ class Scene (
   }
 
   val camera = PerspectiveCamera()
+  val hudCamera = OrthoCamera()
   val confusedCamera = PerspectiveCamera()  
   var focalDistance = 15f
 
@@ -429,8 +422,9 @@ class Scene (
 
   fun normal(gl: WebGL2RenderingContext, currentFramebuffer: IFrameBuffer = defaultFramebuffer, currentCamera: PerspectiveCamera = camera){
     gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
-    //drawReflectiveMaterial(gl,gameObjects[0])
-    //drawReflectiveMaterial(gl,gameObjects[0])
+
+    gl.enable(GL.BLEND)
+    gl.blendFunc(GL.SRC_ALPHA, GL.ONE_MINUS_SRC_ALPHA)
 
     currentFramebuffer.bind(gl)
 
@@ -438,6 +432,7 @@ class Scene (
 
     backgroundMesh.draw(currentCamera)
     gameObjects.forEach { it.draw( currentCamera, *lights ) }
+    steeringWheel.draw(hudCamera)
   }
 
   fun update(gl : WebGL2RenderingContext, keysPressed : Set<String>, timeStamp : Double) {
