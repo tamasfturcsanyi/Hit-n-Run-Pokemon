@@ -86,6 +86,10 @@ class Scene (
   val treeGeometry = jsonLoader.loadGeometries(gl, "media/json/tree.json")
   val smoothTreeGeometry = jsonLoader.loadGeometries(gl, "media/json/smoothtree.json")
 
+  val poke = jsonLoader.loadMeshes(gl,"media/json/slowpoke/Slowpoke.json",
+    makePokeMaterial(),
+    makePokeEyeMaterial())
+
   val vsTransform = Shader(gl, GL.VERTEX_SHADER, "transform-vs.glsl")
   val fsPhong = Shader(gl, GL.FRAGMENT_SHADER, "phong-fs.glsl")
   val phongProgram = Program(gl, vsTransform, fsPhong)
@@ -161,6 +165,38 @@ class Scene (
     return treeMaterial
   }
 
+  private fun makePokeMaterial():Material {
+
+    val fsTexturedPhong = Shader(gl, WebGLRenderingContext.FRAGMENT_SHADER, "textured_phong-fs.glsl")
+    val vsTransform = Shader(gl, WebGLRenderingContext.VERTEX_SHADER, "transform-vs.glsl")
+    val texturedPhongProgram = Program(gl,vsTransform,fsTexturedPhong)
+
+    val pokeMaterial = Material(texturedPhongProgram).apply {
+      this["colorTexture"]?.set(Texture2D(gl,"media/json/slowpoke/YadonDh.png"))
+      this["kd"]?.set(Vec3(0.3f, 0.3f, 0.3f))
+      this["ks"]?.set(Vec3(0.01f, .01f, 0.01f))
+      this["shininess"]?.set(100f)
+    }
+
+    return pokeMaterial
+  }
+
+  private fun makePokeEyeMaterial():Material {
+
+    val fsTexturedPhong = Shader(gl, WebGLRenderingContext.FRAGMENT_SHADER, "textured_phong-fs.glsl")
+    val vsTransform = Shader(gl, WebGLRenderingContext.VERTEX_SHADER, "transform-vs.glsl")
+    val texturedPhongProgram = Program(gl,vsTransform,fsTexturedPhong)
+
+    val pokeMaterial = Material(texturedPhongProgram).apply {
+      this["colorTexture"]?.set(Texture2D(gl,"media/json/slowpoke/YadonEyeDh.png"))
+      this["kd"]?.set(Vec3(0.3f, 0.3f, 0.3f))
+      this["ks"]?.set(Vec3(0.01f, .01f, 0.01f))
+      this["shininess"]?.set(100f)
+    }
+
+    return pokeMaterial
+  }
+
   val gameObjects = ArrayList<GameObject>()
   private val car = makeCar()
   private val helicopter = Helicopter(car)
@@ -169,7 +205,7 @@ class Scene (
   init {
       smoothTree.position.y = 3f
   }
-  private val blue = GameObject(*exhibitGeometries.map { Mesh(phongMaterial2, it) }.toTypedArray())
+  private val blue = GameObject(*poke)
   private val steeringWheel = GameObject(Mesh(texturedMaterial, TexturedQuadGeometry(gl)))
 
   init {
@@ -310,7 +346,8 @@ class Scene (
   }
 
   init {
-    gameObjects.add(makeQuad(250f))
+    //gameObjects.add(makeQuad(250f))
+    gameObjects.add(makeInfinitePane())
   }
 
   val timeAtFirstFrame = Date().getTime()
@@ -421,7 +458,6 @@ class Scene (
     gameObjects.forEach { it.update() }
     updateSteeringWheel()
 
-    //lights[1].position.set(car.position)
 
     blurMesh.apply {
       this["weight"]?.set(1.0f/10f)
