@@ -19,6 +19,8 @@ class Helicopter(val car: Car) : GameObject() {
     private val invMass = 1f
     private val dragC = 2f
 
+    val lookAt = Vec3(car.position)
+
     private var angularVelocity = 0f
     private var angularMomentum = 0f
     private var torque = 0f
@@ -42,16 +44,18 @@ class Helicopter(val car: Car) : GameObject() {
             position += velocity * dt
             momentum *= exp(-dt * dragC * invMass)
 
-//            var targetYaw = PI.toFloat() + car.yaw - yaw
-//            //var targetYaw = PI.toFloat() + atan2(car.position.x - gameObject.position.x,car.position.z - gameObject.position.z)
-//            torque = targetYaw - gameObject.yaw
-//
-//            angularMomentum += torque * dt
-//            angularVelocity = angularMomentum * invMass
-//
-//            yaw += angularVelocity * dt
-//            angularMomentum *= exp(-dt * dragC * invMass)
 
+            val lookatDiff = car.position - lookAt
+            //var targetYaw = PI.toFloat() + atan2(car.position.x - gameObject.position.x,car.position.z - gameObject.position.z)
+            torque = lookatDiff.length()/4f
+
+            angularMomentum += torque * dt
+            angularVelocity = angularMomentum * invMass
+
+            angularMomentum *= exp(-dt * dragC * invMass)
+
+            lookAt += lookatDiff * dt * angularVelocity
+            println(angularVelocity)
             return true
         }
     }

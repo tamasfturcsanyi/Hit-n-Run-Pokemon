@@ -386,7 +386,7 @@ class Scene (
     when (currentCameraMode) {
       CameraModes.Helicopter ->{
         camera.position.set(helicopter.position)
-        camera.lookAt(car.position)
+        camera.lookAt(helicopter.lookAt)
       }
       CameraModes.Free ->{
         camera.move(dt, keysPressed)
