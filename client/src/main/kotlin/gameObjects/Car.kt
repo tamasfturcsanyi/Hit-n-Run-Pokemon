@@ -111,10 +111,13 @@ class  Car(gl: WebGL2RenderingContext) : GameObject() {
             val forward = (Vec4(0f,0f,1f,1f) * Mat4().rotate(gameObject.yaw, Vec3(0f,1f,0f))).xyz
 
             if("LEFT" in keysPressed){
-                drivingWheel += dt * STEERING_SPEED
+                val speed = STEERING_SPEED * if(drivingWheel < 0f) 2f else 1f
+
+                drivingWheel += dt * speed
             }else
             if("RIGHT" in keysPressed){
-                drivingWheel -= dt * STEERING_SPEED
+                val speed = STEERING_SPEED * if(drivingWheel > 0f) 2f else 1f
+                drivingWheel -= dt * speed
             }else if(!("SPACE" in keysPressed) && abs(drivingWheel) > 0.01f){
                 drivingWheel -= sign(drivingWheel) * 1f * dt
             }

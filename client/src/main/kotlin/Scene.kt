@@ -18,6 +18,12 @@ enum class RenderModes{
   FOCUS
 }
 
+enum class CameraModes{
+  Helicopter,
+  Free,
+  Satellite
+}
+
 private const val FOCUS_ADJUSTMENT = 5.5f
 
 class Scene (
@@ -311,6 +317,7 @@ class Scene (
   var timeAtLastFrame =  timeAtFirstFrame
 
   var currentMode = RenderModes.NORMAL
+  var currentCameraMode = CameraModes.Helicopter
 
   init{
     gl.enable(GL.DEPTH_TEST)
@@ -375,14 +382,23 @@ class Scene (
       frameCount = 0
     }
     frameCount = frameCount+1
-    //camera.position.set(offset)
-    //camera.move(dt, keysPressed)
-    //offset.set(camera.position)
-    //val weight = 0.8f
-    //camera.position.set((car.position + offset))
-    //camera.position += ((car.position + offset) - camera.position  )/0.9f
-    camera.position.set(helicopter.position)
-    camera.lookAt(car.position)
+
+    when (currentCameraMode) {
+      CameraModes.Helicopter ->{
+        camera.position.set(helicopter.position)
+        camera.lookAt(car.position)
+      }
+      CameraModes.Free ->{
+        camera.move(dt, keysPressed)
+      }
+      CameraModes.Satellite ->{
+        camera.position.y = 400f
+        camera.position.x = 0f
+        camera.position.z = 0f
+        camera.lookAt(Vec3.zeros.clone())
+      }
+    }
+
     camera.update()
 
 
@@ -404,6 +420,8 @@ class Scene (
     spawn.forEach{ gameObjects.add(it) }
     gameObjects.forEach { it.update() }
     updateSteeringWheel()
+
+    //lights[1].position.set(car.position)
 
     blurMesh.apply {
       this["weight"]?.set(1.0f/10f)
@@ -512,7 +530,13 @@ class Scene (
         currentMode = mode
       }
     }
-    overlay.innerHTML = """<font color="red", size="32">${currentMode.ordinal + 1}: ${currentMode.name}</font>"""
+    for (mode in CameraModes.entries){
+      if ((mode.ordinal + 6).toString() in keysPressed ){
+        currentCameraMode = mode
+      }
+    }
+    overlay.innerHTML = """<font color="red", size="16">Shader${currentMode.ordinal + 1}: ${currentMode.name}
+                           Camera${currentCameraMode.ordinal + 6}: ${currentCameraMode.name}  </font>""".trimMargin()
 
     preRender(gl,keysPressed)
     when(currentMode){

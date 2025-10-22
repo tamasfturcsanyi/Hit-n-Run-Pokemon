@@ -11,7 +11,7 @@ class Helicopter(val car: Car) : GameObject() {
     override fun draw(vararg uniformProviders: UniformProvider) {
         // invisible
     }
-    private val offset = Vec3(0f, 20f, -50f)
+    private val offset = Vec3(0f, 40f, -30f)
 
     private val velocity = Vec3()
     private val momentum = Vec3()
@@ -42,15 +42,15 @@ class Helicopter(val car: Car) : GameObject() {
             position += velocity * dt
             momentum *= exp(-dt * dragC * invMass)
 
-            var targetYaw = PI.toFloat() + car.yaw - yaw
-            //var targetYaw = PI.toFloat() + atan2(car.position.x - gameObject.position.x,car.position.z - gameObject.position.z)
-            torque = targetYaw - gameObject.yaw
-
-            angularMomentum += torque * dt
-            angularVelocity = angularMomentum * invMass
-
-            yaw += angularVelocity * dt
-            angularMomentum *= exp(-dt * dragC * invMass)
+//            var targetYaw = PI.toFloat() + car.yaw - yaw
+//            //var targetYaw = PI.toFloat() + atan2(car.position.x - gameObject.position.x,car.position.z - gameObject.position.z)
+//            torque = targetYaw - gameObject.yaw
+//
+//            angularMomentum += torque * dt
+//            angularVelocity = angularMomentum * invMass
+//
+//            yaw += angularVelocity * dt
+//            angularMomentum *= exp(-dt * dragC * invMass)
 
             return true
         }
