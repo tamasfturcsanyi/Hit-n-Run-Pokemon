@@ -28,6 +28,7 @@ fun Mat4.print(){
 
 
 private const val CAR_SPEED = 100.0f
+private const val STEERING_SPEED = 0.5f
 
 class  Car(gl: WebGL2RenderingContext) : GameObject() {
     companion object{
@@ -110,10 +111,10 @@ class  Car(gl: WebGL2RenderingContext) : GameObject() {
             val forward = (Vec4(0f,0f,1f,1f) * Mat4().rotate(gameObject.yaw, Vec3(0f,1f,0f))).xyz
 
             if("LEFT" in keysPressed){
-                drivingWheel += dt
+                drivingWheel += dt * STEERING_SPEED
             }else
             if("RIGHT" in keysPressed){
-                drivingWheel -= dt
+                drivingWheel -= dt * STEERING_SPEED
             }else if(!("SPACE" in keysPressed) && abs(drivingWheel) > 0.01f){
                 drivingWheel -= sign(drivingWheel) * 1f * dt
             }
