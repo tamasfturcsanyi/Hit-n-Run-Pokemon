@@ -114,8 +114,8 @@ class  Car(gl: WebGL2RenderingContext) : GameObject() {
             }else
             if("RIGHT" in keysPressed){
                 drivingWheel -= dt
-            }else{
-                //drivingWheel *= 0.9f
+            }else if(!("SPACE" in keysPressed) && abs(drivingWheel) > 0.01f){
+                drivingWheel -= sign(drivingWheel) * 1f * dt
             }
 
             if("UP" in keysPressed){
