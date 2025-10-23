@@ -5,9 +5,15 @@ import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.events.*
 import org.khronos.webgl.Uint32Array
 import org.w3c.dom.Window
+import kotlin.js.Date
+import kotlin.random.Random
 
 class App(val canvas : HTMLCanvasElement, val overlay : HTMLDivElement) {
-  
+
+  companion object{
+    val random = Random(Date().getTime().toInt())
+  }
+
   val gl = (canvas.getContext("webgl2", object{val antialias = false; val alpha = false}) ?: throw Error("Browser does not support WebGL2")) as WebGL2RenderingContext
   init {
     gl.getExtension("EXT_color_buffer_float") ?: throw Error("Browser does not support extension EXT_color_buffer_float")

@@ -9,11 +9,14 @@ import Mesh
 import TexturedQuadGeometry
 import GameObject
 import InfinitePane
+import vision.gears.webglmath.Vec2
+
 
 object ObjectMaker {
+
     fun makeCityQuad(gl:WebGL2RenderingContext, shaderMaker: ShaderMaker): GameObject {
-        val size = 250f
-        val paneTexture2D = Texture2D(gl,"media/square_city_road.jpg")
+        val size = 200f
+        val paneTexture2D = Texture2D(gl,"media/cross.png")
 
         val paneProgram = Program(gl,shaderMaker.vsTransform,shaderMaker.fsTextured)
         val paneMaterial = Material(paneProgram).apply {
@@ -29,21 +32,23 @@ object ObjectMaker {
         return pane
     }
 
-    fun makeBuilding(gl: WebGL2RenderingContext): GameObject {
+    fun makeBuilding(gl: WebGL2RenderingContext, offset:Vec2 = Vec2(0f,0f)): GameObject {
         val thisScale = 65f
         return GameObject(*GeometryMaker(gl).buildingGeometry.map { Mesh(MaterialMaker.makeBuildingMaterial(gl),it) }.toTypedArray()).apply {
             scale.set(thisScale,thisScale,thisScale)
             position.y = thisScale - 0.1f
-            position.x = -50f
-            position.z = -50f
+            position.x = offset.x
+            position.z = offset.y
+            yaw = PI.toFloat()/2 * App.random.nextInt(4)
         }
     }
 
-    fun makeTree(gl: WebGL2RenderingContext, geometryMaker: GeometryMaker): GameObject {
+    fun makeTree(gl: WebGL2RenderingContext, geometryMaker: GeometryMaker,offset:Vec2 = Vec2(0f,0f) ): GameObject {
         return GameObject(*geometryMaker.treeGeometry.map { Mesh(MaterialMaker.makeTreeMaterial(gl), it) }.toTypedArray()).apply {
             position.y = 3f
-            position.x = -120f
-            position.z = 200f
+            position.x = offset.x
+            position.z = offset.y
+            yaw = PI.toFloat()/2 *  App.random.nextInt(4)
         }
     }
 

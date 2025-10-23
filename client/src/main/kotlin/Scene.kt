@@ -285,10 +285,12 @@ class Scene (
       CityBlock(gl, geometryMaker, shaderMaker).apply {
         val x = i % size
         val z = i / size
-        position.x = x * 250f + 250f * random.nextInt(2)
-        position.z = z * 250f + 250f * random.nextInt(2)
-        position += Vec3.Companion.makeRandom(0f,0.9f)
-        yaw = PI.toFloat()/2 * random.nextInt(4)
+        position.x = x * 400f
+        //position.x = x * 250f + 250f * random.nextInt(2)
+        position.z = z * 400f
+        //position.z = z * 250f + 250f * random.nextInt(2)
+        //position += Vec3.Companion.makeRandom(0f,1f)
+        //yaw = PI.toFloat()/2 * random.nextInt(4)
       }
     }
   }
@@ -301,7 +303,7 @@ class Scene (
   var timeAtLastFrame =  timeAtFirstFrame
 
   var currentMode = RenderModes.NORMAL
-  var currentCameraMode = CameraModes.Helicopter
+  var currentCameraMode = CameraModes.Satellite
 
   init{
     gl.enable(GL.DEPTH_TEST)
@@ -472,8 +474,8 @@ class Scene (
 
   fun updateConfusedCamera() {
     confusedCamera.position.set(camera.position)
-    confusedCamera.position += camera.right * Random.nextFloat()
-    confusedCamera.position += camera.up * Random.nextFloat()
+    confusedCamera.position += camera.right * App.random.nextFloat()
+    confusedCamera.position += camera.up * App.random.nextFloat()
     confusedCamera.lookAt(
       camera.position + camera.ahead * focalDistance)
   }
