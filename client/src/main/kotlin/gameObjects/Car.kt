@@ -41,10 +41,8 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
         this.parent = this@Car
     }
 
-    private val physicsBody = PhysicsBody()
     init {
         position.y = 6f
-        physicsBody.position.set(position)
     }
 
 
@@ -131,10 +129,6 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
             collide(interactors,dt)
 
 
-            //physicsBody.move(dt)
-            //position += physicsBody.velocity * dt
-            //physicsBody.position.set(position)
-
             return true
         }
     }
@@ -147,12 +141,9 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
                 force += col
             }
         }
-        //physicsBody.impulse.set(physicsBody.impulse + force)
-        //position += force * dt
         if(force.length() > 0.1f){
             velocity *= -1.5f
         }
-        //println("x: ${force.x},y: ${force.y}, z: ${force.z}")
     }
 
     private fun turnWheels(dt: Float) {
