@@ -29,6 +29,6 @@ class CityBlock(val gl: WebGL2RenderingContext, geometryMaker: GeometryMaker, sh
     }
 
     override fun draw(vararg uniformProviders: UniformProvider) {
-        children.forEach { it.draw() }
+        children.forEach { it.draw(*uniformProviders) }
     }
 }

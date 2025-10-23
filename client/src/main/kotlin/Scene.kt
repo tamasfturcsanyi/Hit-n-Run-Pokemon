@@ -1,4 +1,5 @@
 import gameObjects.Car
+import gameObjects.CityBlock
 import gameObjects.Helicopter
 import helpers.GeometryMaker
 import helpers.MaterialMaker
@@ -171,10 +172,8 @@ class Scene (
   val gameObjects = ArrayList<GameObject>()
   private val car = makeCar()
   private val helicopter = Helicopter(car)
-  private val smoothTree = ObjectMaker.makeTree(gl,geometryMaker)
   private val blue = GameObject(*poke)
   private val steeringWheel = GameObject(Mesh(texturedMaterial, TexturedQuadGeometry(gl)))
-  private val buildings = ObjectMaker.makeBuilding(gl)
 
 
   init {
@@ -196,9 +195,7 @@ class Scene (
   init {
     gameObjects += car
     gameObjects += helicopter
-    gameObjects += buildings
     //gameObjects += tree
-    gameObjects += smoothTree
     gameObjects.add(
       GameObject(*geometryMaker.balloonGeometry.map { Mesh(phongMaterial2, it) }.toTypedArray()).apply {
         position.set(50f,100f,30f,1f)
@@ -287,7 +284,7 @@ class Scene (
 
 
   init {
-    gameObjects.add(ObjectMaker.makeCityQuad(gl, shaderMaker))
+    gameObjects.add(CityBlock(gl,geometryMaker,shaderMaker))
   }
 
   val timeAtFirstFrame = Date().getTime()

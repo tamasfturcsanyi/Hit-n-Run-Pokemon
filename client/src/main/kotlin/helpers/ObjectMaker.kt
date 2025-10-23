@@ -24,7 +24,7 @@ object ObjectMaker {
 
         val pane = GameObject(paneMesh)
         pane.pitch -= PI.toFloat()/2
-        //7pane.position.y = size/2f
+        pane.position.y = -size/2f
         pane.scale.set(size,size,size)
         return pane
     }
@@ -34,15 +34,16 @@ object ObjectMaker {
         return GameObject(*GeometryMaker(gl).buildingGeometry.map { Mesh(MaterialMaker.makeBuildingMaterial(gl),it) }.toTypedArray()).apply {
             scale.set(thisScale,thisScale,thisScale)
             position.y = thisScale - 0.1f
-            position.x = 0f
-            position.z = 50f
+            position.x = -50f
+            position.z = -50f
         }
     }
 
     fun makeTree(gl: WebGL2RenderingContext, geometryMaker: GeometryMaker): GameObject {
         return GameObject(*geometryMaker.treeGeometry.map { Mesh(MaterialMaker.makeTreeMaterial(gl), it) }.toTypedArray()).apply {
             position.y = 3f
-            position.x = 120f
+            position.x = -120f
+            position.z = 200f
         }
     }
 
