@@ -23,9 +23,10 @@ enum class RenderModes{
 
 enum class CameraModes{
   Helicopter,
-  Free,
-  Satellite,
-  GTA1
+  GTA1,
+  Selfie,
+  Hood,
+  Free
 }
 
 private const val FOCUS_ADJUSTMENT = 5.5f
@@ -35,8 +36,6 @@ class Scene (
     val overlay : HTMLDivElement,
     val canvas : HTMLCanvasElement
 ) : UniformProvider("scene") {
-
-  val random = Random(0)
 
   private lateinit var defaultFramebuffer : DefaultFramebuffer
   private lateinit var postProcFramebuffer: Framebuffer
@@ -297,7 +296,7 @@ class Scene (
   var timeAtLastFrame =  timeAtFirstFrame
 
   var currentMode = RenderModes.NORMAL
-  var currentCameraMode = CameraModes.Satellite
+  var currentCameraMode = CameraModes.Helicopter
 
   init{
     gl.enable(GL.DEPTH_TEST)
@@ -339,6 +338,11 @@ class Scene (
 
   val circlerPos = clockPos
 
+  val selfieOffset = Vec3(Vec3(0f, 10f, 50f))
+
+  val hoodOffset = Vec3(Vec3(0f, 5f, 12f))
+
+
   private fun animateBluePoke(delta: Float) {
     val bluePoke = blue
     if(currentMode == RenderModes.FOCUS){
@@ -375,17 +379,20 @@ class Scene (
       CameraModes.Free ->{
         camera.move(dt, keysPressed)
       }
-      CameraModes.Satellite ->{
-        camera.position.y = 400f
-        camera.position.x = 0f
-        camera.position.z = 0f
-        camera.lookAt(Vec3.zeros.clone())
-      }
       CameraModes.GTA1 ->{
         camera.position.y = 400f
         camera.position.x = car.position.x
         camera.position.z = car.position.z
         camera.lookAt(car.position)
+      }
+      CameraModes.Selfie->{
+        camera.position.set(car.position + (selfieOffset.xyz1 * Mat4().rotate(car.yaw, Vec3(0f,1f,0f))).xyz)
+        camera.lookAt(car.position)
+      }
+      CameraModes.Hood->{
+        val acctualOffset = (hoodOffset.xyz1 * Mat4().rotate(car.yaw, Vec3(0f,1f,0f))).xyz
+        camera.position.set(car.position + acctualOffset)
+        camera.lookAt((Vec3(0f,0f,100000f).xyz1 * Mat4().rotate(car.yaw, Vec3(0f,1f,0f))).xyz)
       }
     }
 

@@ -125,14 +125,14 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
             }
 
             collisionBodies.forEach { it.tick(dt) }
-            collide(interactors,dt)
+            collide(interactors)
 
 
             return true
         }
     }
 
-    private fun collide(interactors: ArrayList<GameObject>, dt: Float){
+    private fun collide(interactors: ArrayList<GameObject>){
         interactors.filterIsInstance<HasCollisionBody>().filter { h -> h != this }.forEach {
             for (body in it.getBodies()){
                 for (ourBody in collisionBodies){

@@ -4,8 +4,6 @@ import GameObject
 import PhysicsBody
 import vision.gears.webglmath.UniformProvider
 import vision.gears.webglmath.Vec3
-import kotlin.math.PI
-import kotlin.math.atan2
 import kotlin.math.exp
 
 class Helicopter(val car: Car) : GameObject() {
