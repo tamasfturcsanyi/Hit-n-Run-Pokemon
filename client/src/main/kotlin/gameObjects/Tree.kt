@@ -17,7 +17,6 @@ class Tree(position:Vec3,geometryStorage: GeometryStorage,materialStorage: Mater
     HasCollisionBody{
     val collisionSphere:CollisionSphere
 
-    val debugSphere :GameObject
 
 
     init {
@@ -25,11 +24,7 @@ class Tree(position:Vec3,geometryStorage: GeometryStorage,materialStorage: Mater
         this.position.x = position.x
         this.position.z = position.z
 
-        this.collisionSphere = CollisionSphere(position,5f)
-        this.debugSphere = GameObject(*geometryStorage.sphereGeometry.map { Mesh(materialStorage.phongMaterial, it) }.toTypedArray()).apply {
-            this.scale.set(collisionSphere.radius, collisionSphere.radius, collisionSphere.radius)
-            this.update()
-        }
+        this.collisionSphere = CollisionSphere(this,geometryStorage,materialStorage,5f)
         yaw = PI.toFloat()/2 *  App.random.nextInt(4)
     }
 
@@ -39,12 +34,11 @@ class Tree(position:Vec3,geometryStorage: GeometryStorage,materialStorage: Mater
 
     override fun update() {
         super.update()
-        debugSphere.position.set(collisionSphere.getPosition())
-        debugSphere.update()
+       collisionSphere.update()
     }
 
     override fun draw(vararg uniformProviders: UniformProvider) {
         super.draw(*uniformProviders)
-        debugSphere.draw(*uniformProviders)
+        collisionSphere.draw(*uniformProviders)
     }
 }

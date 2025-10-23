@@ -1,12 +1,22 @@
 package collisionBodies
 
+import GameObject
+import Mesh
+import helpers.GeometryStorage
+import helpers.MaterialStorage
 import vision.gears.webglmath.Vec3
-import kotlin.math.abs
 
-class CollisionSphere(private val _position:Vec3, val radius:Float, val offset:Vec3 = Vec3.zeros.clone()):CollisionBody {
+class CollisionSphere(parent:GameObject,geometryStorage: GeometryStorage,materialStorage: MaterialStorage,val radius:Float, val offset:Vec3 = Vec3.zeros.clone())
+    :CollisionBody, GameObject(*geometryStorage.sphereGeometry.map { Mesh(materialStorage.phongMaterial, it) }.toTypedArray())
+{
 
-    val ogOffset = offset.clone()
-    fun getPosition() = _position + offset
+    init {
+        position.set(offset)
+        scale.set(radius,radius,radius)
+        this.parent = parent
+    }
+
+    fun getPosition() = (position.xyz1 * parent!!.modelMatrix).xyz
 
     override fun collision(otherBody: CollisionBody): Vec3? {
         if(otherBody !is CollisionSphere){

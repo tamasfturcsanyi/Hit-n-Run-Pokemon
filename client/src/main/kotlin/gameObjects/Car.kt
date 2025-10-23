@@ -35,25 +35,14 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
     private val wheelGeometry = geometryStorage.wheelGeometry
     private val sphereGeometry = geometryStorage.sphereGeometry
 
-    val frontCollisionBody = 14f
-    val backCollisionBody = -13f
+    val frontZ = 14f
+    val backZ = -13f
 
     private val collisionBodies = listOf(
-        CollisionSphere(position, 8f,Vec3(0f,0f,backCollisionBody)),
-        CollisionSphere(position, 8f,  Vec3(0f,0f,frontCollisionBody)),
-        CollisionSphere(position, 8f,  Vec3(0f,0f,0f))
+        CollisionSphere(this,geometryStorage, materialStorage, 8f,Vec3(0f,0f,backZ)),
+        CollisionSphere(this,geometryStorage, materialStorage, 8f,  Vec3(0f,0f,frontZ)),
+        CollisionSphere(this, geometryStorage, materialStorage,8f,  Vec3(0f,0f,0f))
         )
-    private val displaySpheres = listOf(
-        GameObject(*sphereGeometry.map { Mesh(materialStorage.phongMaterial, it) }.toTypedArray()).apply {
-            this.scale.set(collisionBodies[0].radius,collisionBodies[0].radius,collisionBodies[0].radius)
-        } ,
-        GameObject(*sphereGeometry.map { Mesh(materialStorage.phongMaterial, it) }.toTypedArray()).apply {
-            this.scale.set(collisionBodies[1].radius,collisionBodies[1].radius,collisionBodies[1].radius)
-        },
-        GameObject(*sphereGeometry.map { Mesh(materialStorage.phongMaterial, it) }.toTypedArray()).apply {
-            this.scale.set(collisionBodies[2].radius,collisionBodies[2].radius,collisionBodies[2].radius)
-        }
-    )
 
     init {
         position.y = 6f
@@ -188,7 +177,9 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
     override fun draw(vararg uniformProviders: UniformProvider) {
         body.draw(*uniformProviders)
         wheels.forEach { it.draw(*uniformProviders) }
-        displaySpheres.forEach { it.draw(*uniformProviders)}
+        if(showCollisionBodies){
+            collisionBodies.forEach { it.draw(*uniformProviders)}
+        }
         if(wheelsTurned){
             orbs.forEach { it.draw(*uniformProviders) }
             rotationPointWheel.draw(*uniformProviders)
@@ -201,11 +192,7 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
         wheels.forEach { it.update() }
         rotationPointWheel.update()
         orbs.forEach { it.update() }
-        if(showCollisionBodies){
-            collisionBodies.forEach { it.offset.set(it.ogOffset.xyz1 * Mat4().rotate(yaw, Vec3(0f,1f,0f))) }
-            displaySpheres.forEachIndexed { index, gameObject -> gameObject.position.set(collisionBodies[index].getPosition()) }
-            displaySpheres.forEach { it.update() }
-        }
+        collisionBodies.forEach { it.update() }
     }
 
     override fun getBodies(): List<CollisionBody> {
