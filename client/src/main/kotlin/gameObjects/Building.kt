@@ -11,28 +11,37 @@ import vision.gears.webglmath.UniformProvider
 import vision.gears.webglmath.Vec3
 import kotlin.math.PI
 
-class Building(position: Vec3, geometryStorage: GeometryStorage, materialStorage: MaterialStorage)
+class Building(position: Vec3,val geometryStorage: GeometryStorage,val materialStorage: MaterialStorage)
     : GameObject(*geometryStorage.buildingGeometry.map { Mesh(materialStorage.buildingMaterial, it) }.toTypedArray()),
-    HasCollisionBody{
+    HasCollisionBody
+{
+    private fun makeCollisionSpheres(size: Int): List<CollisionSphere> {
+        return List(size * size) { i: Int ->
+            val x = i % size
+            val z = i / size
+            val off = thisScale/size
+            if((x == 0 || x == size-1) || (z == 0 || z == size-1)){
+                CollisionSphere(this, this.geometryStorage, materialStorage, thisScale/size, Vec3(off + x * off * 2f,-off, off + z * off * 2f) ).apply { visible = true }
+            }else
+                null
+
+        }.filterNotNull()
+    }
 
     val collisionSpheres: List<CollisionSphere>
 
 
 
     init {
-        val thisScale = 65f
 
-        scale.set(thisScale,thisScale,thisScale)
-        this.position.y = thisScale - 0.1f
+        scale.set(Companion.thisScale, thisScale, Companion.thisScale)
+        this.position.y = Companion.thisScale - 0.1f
         this.position.x = position.x
         this.position.z = position.z
         yaw = PI.toFloat()/2 * App.random.nextInt(4)
 
-        //collisionSpheres = listOf()
-        this.collisionSpheres = listOf(
-            CollisionSphere(this,geometryStorage,materialStorage,5f).apply { visible = true },
 
-        )
+        this.collisionSpheres = listOf()
     }
 
     override fun getBodies(): List<CollisionBody> {
@@ -47,5 +56,9 @@ class Building(position: Vec3, geometryStorage: GeometryStorage, materialStorage
     override fun draw(vararg uniformProviders: UniformProvider) {
         super.draw(*uniformProviders)
         collisionSpheres.forEach {it.draw(*uniformProviders)}
+    }
+
+    companion object {
+        const val thisScale = 65f
     }
 }
