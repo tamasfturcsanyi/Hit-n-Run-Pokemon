@@ -35,7 +35,9 @@ class Helicopter(val car: Car) : GameObject() {
             spawn: ArrayList<GameObject>
         ): Boolean {
             val targetPos = car.position + ((offset).xyz0 * car.modelMatrix).xyz
-            force.set(targetPos - gameObject.position)
+            val diff = targetPos - gameObject.position
+            offset.y = 10f + diff.length()/2
+            force.set(diff)
             force *= 2f
 
             momentum += force * dt

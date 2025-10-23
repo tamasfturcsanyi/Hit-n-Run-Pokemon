@@ -24,7 +24,8 @@ enum class RenderModes{
 enum class CameraModes{
   Helicopter,
   Free,
-  Satellite
+  Satellite,
+  GTA1
 }
 
 private const val FOCUS_ADJUSTMENT = 5.5f
@@ -384,6 +385,12 @@ class Scene (
         camera.position.x = 0f
         camera.position.z = 0f
         camera.lookAt(Vec3.zeros.clone())
+      }
+      CameraModes.GTA1 ->{
+        camera.position.y = 400f
+        camera.position.x = car.position.x
+        camera.position.z = car.position.z
+        camera.lookAt(car.position)
       }
     }
 

@@ -10,7 +10,7 @@ import helpers.ShaderStorage
 import vision.gears.webglmath.UniformProvider
 import vision.gears.webglmath.Vec2
 
-const val TREE_CHANCE = 0.1f
+const val TREE_CHANCE = 0.2f
 
 class CityBlock(val gl: WebGL2RenderingContext, geometryStorage: GeometryStorage, shaderStorage: ShaderStorage, materialStorage: MaterialStorage, border:Boolean = false) : GameObject() {
 
