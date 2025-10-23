@@ -28,8 +28,11 @@ class Building(position: Vec3, geometryStorage: GeometryStorage, materialStorage
         this.position.z = position.z
         yaw = PI.toFloat()/2 * App.random.nextInt(4)
 
-        collisionSpheres = listOf()
-        //this.collisionSpheres = CollisionSphere(this,geometryStorage,materialStorage,5f)
+        //collisionSpheres = listOf()
+        this.collisionSpheres = listOf(
+            CollisionSphere(this,geometryStorage,materialStorage,5f).apply { visible = true },
+
+        )
     }
 
     override fun getBodies(): List<CollisionBody> {

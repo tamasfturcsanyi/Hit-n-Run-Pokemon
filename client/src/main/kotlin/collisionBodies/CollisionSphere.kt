@@ -15,7 +15,7 @@ class CollisionSphere(parent:GameObject,geometryStorage: GeometryStorage,materia
 
     init {
         position.set(offset)
-        scale.set(radius,radius,radius)
+        scale.set(radius/parent.scale.x,radius/parent.scale.x,radius/parent.scale.x)
         this.parent = parent
     }
 

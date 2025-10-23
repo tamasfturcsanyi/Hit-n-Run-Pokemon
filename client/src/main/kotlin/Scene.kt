@@ -15,10 +15,10 @@ import kotlin.random.Random
 
 enum class RenderModes{
   NORMAL,
-  ROLL,
+  //ROLL,
   EDGE,
   MOTION_BLUR,
-  FOCUS
+  //FOCUS
 }
 
 enum class CameraModes{
@@ -345,10 +345,10 @@ class Scene (
 
   private fun animateBluePoke(delta: Float) {
     val bluePoke = blue
-    if(currentMode == RenderModes.FOCUS){
-      bluePoke.position.set(camera.position + camera.ahead * (focalDistance + FOCUS_ADJUSTMENT))
-      return
-    }
+//    if(currentMode == RenderModes.FOCUS){
+//      bluePoke.position.set(camera.position + camera.ahead * (focalDistance + FOCUS_ADJUSTMENT))
+//      return
+//    }
     clockPos.set(clockPos * Mat4().rotate(delta, Vec3(0f, 1f, 0f)))
     circlerPos.set( clockPos)
     bluePoke.position.set(circlerPos)
@@ -529,7 +529,7 @@ class Scene (
       }
     }
     for (mode in CameraModes.entries){
-      if ((mode.ordinal + 6).toString() in keysPressed ){
+      if ((mode.ordinal + RenderModes.entries.size + 1).toString() in keysPressed ){
         currentCameraMode = mode
       }
     }
@@ -538,15 +538,15 @@ class Scene (
     }
 
     overlay.innerHTML = """<font color="red", size="16">Shader${currentMode.ordinal + 1}: ${currentMode.name}
-                           Camera${currentCameraMode.ordinal + 6}: ${currentCameraMode.name}  </font>""".trimMargin()
+                           Camera${currentCameraMode.ordinal + RenderModes.entries.size + 1}: ${currentCameraMode.name}  </font>""".trimMargin()
 
     preRender(gl,keysPressed)
     when(currentMode){
       RenderModes.NORMAL-> normal(gl)
       RenderModes.EDGE -> edge(gl)
-      RenderModes.ROLL -> roll(gl)
+      //RenderModes.ROLL -> roll(gl)
       RenderModes.MOTION_BLUR -> motionBlur(gl)
-      RenderModes.FOCUS -> focus(gl)
+      //RenderModes.FOCUS -> focus(gl)
     }
   }
 }
