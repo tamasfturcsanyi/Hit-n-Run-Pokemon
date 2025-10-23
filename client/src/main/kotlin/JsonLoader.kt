@@ -8,8 +8,8 @@ import vision.gears.webglmath.Geometry
 data class JsonMesh(
 	val vertices : Array<Float>,
 	val normals : Array<Float>,
-  val tangents : Array<Float>,
-  val bitangents : Array<Float>,    
+  val tangents : Array<Float> = emptyArray(),
+  val bitangents : Array<Float> = emptyArray(),
 	val texturecoords : Array<Array<Float>>,
 	val faces : Array<Array<Short>>)
 

@@ -21,7 +21,7 @@ class PerspectiveCamera() : UniformProvider("camera") {
   var right = Vec3(1.0f, 0.0f, 0.0f) 
   var up    = Vec3(0.0f, 1.0f, 0.0f)  
 
-  var speed = 10.5f
+  var speed = 30.5f
   var isDragging = false
   val mouseDelta = Vec2(0.0f, 0.0f) 
 

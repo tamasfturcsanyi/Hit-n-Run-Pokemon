@@ -1,5 +1,7 @@
 import gameObjects.Car
 import gameObjects.Helicopter
+import helpers.GeometryMaker
+import helpers.ShaderMaker
 import org.khronos.webgl.WebGLRenderingContext
 import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.HTMLDivElement
@@ -41,32 +43,27 @@ class Scene (
   val framebufferCube = FramebufferCube(gl,1,512)
   var frameCount = 0
 
-  val vsQuad = Shader(gl, GL.VERTEX_SHADER, "quad-vs.glsl")
-  val fsBackground = Shader(gl, GL.FRAGMENT_SHADER, "background-fs.glsl")
-
-  val fsShow = Shader(gl, GL.FRAGMENT_SHADER, "show-fs.glsl")
-
   val quadGeometry = TexturedQuadGeometry(gl)
   val flipQuadGeometry = FlipQuadGeometry(gl)
-  val fsRoll = Shader(gl,GL.FRAGMENT_SHADER, "roll-fs.glsl")
-  val fsHorizontMinMax = Shader(gl,GL.FRAGMENT_SHADER, "minmax_horiz-fs.glsl")
-  val fsVerticMinMax = Shader(gl,GL.FRAGMENT_SHADER, "minmax_vertic-fs.glsl")
 
-  val postProcRollProgram = Program(gl,vsQuad,fsRoll)
+  val shaderMaker = ShaderMaker(gl)
+
+
+  val postProcRollProgram = Program(gl,shaderMaker.vsQuad,shaderMaker.fsRoll)
   val postProcRollMaterial = Material(postProcRollProgram)
   val postProcRollMesh = Mesh(postProcRollMaterial, flipQuadGeometry)
 
-  val horizontMinMaxProgram = Program(gl,vsQuad,fsHorizontMinMax)
+  val horizontMinMaxProgram = Program(gl,shaderMaker.vsQuad,shaderMaker.fsHorizontMinMax)
   val horizontMaterial = Material(horizontMinMaxProgram)
   val postProcHorizontMesh = Mesh(horizontMaterial,flipQuadGeometry)
 
-  val verticalMinMaxProgram = Program(gl,vsQuad,fsVerticMinMax)
+  val verticalMinMaxProgram = Program(gl,shaderMaker.vsQuad,shaderMaker.fsVerticMinMax)
   val verticMaterial = Material(verticalMinMaxProgram)
   val edgeMesh = Mesh(verticMaterial,flipQuadGeometry)
 
-  val showMesh = Mesh(Material(Program(gl, vsQuad, fsShow)), flipQuadGeometry)
+  val showMesh = Mesh(Material(Program(gl, shaderMaker.vsQuad, shaderMaker.fsShow)), flipQuadGeometry)
 
-  val backgroundProgram = Program(gl, vsQuad, fsBackground)
+  val backgroundProgram = Program(gl, shaderMaker.vsQuad, shaderMaker.fsBackground)
   val backgroundMaterial = Material(backgroundProgram)
   private val prefix = "media/skybox/clouds1/"
   val skyCubeTexture = TextureCube(gl,
@@ -79,20 +76,17 @@ class Scene (
   }
   val backgroundMesh = Mesh(backgroundMaterial, quadGeometry)
 
-  val jsonLoader = JsonLoader()
-  val exhibitGeometries = jsonLoader.loadGeometries(gl, "media/json/slowpoke/Slowpoke.json")
-  val sphereGeometry = jsonLoader.loadGeometries(gl, "media/json/sphere.json")
-  val balloonGeometry = jsonLoader.loadGeometries(gl, "media/json/balloon.json")
-  val treeGeometry = jsonLoader.loadGeometries(gl, "media/json/tree.json")
-  val smoothTreeGeometry = jsonLoader.loadGeometries(gl, "media/json/smoothtree.json")
+  val geometryMaker = GeometryMaker(gl)
+  private val jsonLoader = JsonLoader()
+  //val blenderGeometry = jsonLoader.loadGeometries(gl,)
 
   val poke = jsonLoader.loadMeshes(gl,"media/json/slowpoke/Slowpoke.json",
     makePokeMaterial(),
-    makePokeEyeMaterial())
+    makePokeEyeMaterial()
+  )
 
-  val vsTransform = Shader(gl, GL.VERTEX_SHADER, "transform-vs.glsl")
-  val fsPhong = Shader(gl, GL.FRAGMENT_SHADER, "phong-fs.glsl")
-  val phongProgram = Program(gl, vsTransform, fsPhong)
+
+  val phongProgram = Program(gl, shaderMaker.vsTransform,shaderMaker. fsPhong)
   val phongMaterial = Material(phongProgram).apply {
     this["kd"]?.set(Vec3(0.6f, 0.2f, 0.1f))
     this["ks"]?.set(Vec3(1f, 1f, 1f))
@@ -107,24 +101,19 @@ class Scene (
 
 
 
-  val vsTrafo = Shader(gl,GL.VERTEX_SHADER, "trafo-vs.glsl")
 
-  val fs2DTextured = Shader(gl, GL.FRAGMENT_SHADER, "2Dtextured-fs.glsl")
-  val fsTextured = Shader(gl, GL.FRAGMENT_SHADER, "textured-fs.glsl")
-  val texturedProgram = Program(gl,vsTrafo,fs2DTextured)
+  val texturedProgram = Program(gl,shaderMaker.vsTrafo,shaderMaker.fs2DTextured)
   val texturedMaterial = Material(texturedProgram).apply {
     this["colorTexture"]?.set(Texture2D(gl,"media/steeringWheel.png"))
   }
 
-  val fsEnvmapped = Shader(gl, GL.FRAGMENT_SHADER, "envmapped-fs.glsl")
-  val envmappedProgram = Program(gl, vsTransform, fsEnvmapped)
+  val envmappedProgram = Program(gl,shaderMaker. vsTransform, shaderMaker.fsEnvmapped)
   val envmappedMaterial = Material(envmappedProgram).apply {
     this["kr"]?.set(Vec3(0.33f, 0.33f, 0.2f))
     this["environment"]?.set(framebufferCube.targets[0])
   }
 
-  val fsBlur = Shader(gl,GL.FRAGMENT_SHADER,"blur-fs.glsl")
-  val blurProgram = Program(gl,vsQuad,fsBlur)
+  val blurProgram = Program(gl,shaderMaker.vsQuad,shaderMaker.fsBlur)
   val blurMesh = Mesh(Material(blurProgram), flipQuadGeometry)
 
   val lightPos = Vec4(-1.0f, 1.0f, 0.5f, 0.0f)
@@ -165,11 +154,24 @@ class Scene (
     return treeMaterial
   }
 
+  private fun makeBuildingMaterial(): Material {
+
+    val texturedPhongProgram = Program(gl,shaderMaker.vsTransform,shaderMaker.fsTexturedPhong)
+
+    val buildingMaterial = Material(texturedPhongProgram).apply {
+      this["colorTexture"]?.set(Texture2D(gl,"media/building.jpeg"))
+      this["kd"]?.set(Vec3(0.3f, 0.3f, 0.3f))
+      this["ks"]?.set(Vec3(0.01f, .01f, 0.01f))
+      this["shininess"]?.set(100f)
+    }
+
+    return buildingMaterial
+  }
+
   private fun makePokeMaterial():Material {
 
-    val fsTexturedPhong = Shader(gl, WebGLRenderingContext.FRAGMENT_SHADER, "textured_phong-fs.glsl")
-    val vsTransform = Shader(gl, WebGLRenderingContext.VERTEX_SHADER, "transform-vs.glsl")
-    val texturedPhongProgram = Program(gl,vsTransform,fsTexturedPhong)
+
+    val texturedPhongProgram = Program(gl,shaderMaker.vsTransform,shaderMaker.fsTexturedPhong)
 
     val pokeMaterial = Material(texturedPhongProgram).apply {
       this["colorTexture"]?.set(Texture2D(gl,"media/json/slowpoke/YadonDh.png"))
@@ -182,10 +184,7 @@ class Scene (
   }
 
   private fun makePokeEyeMaterial():Material {
-
-    val fsTexturedPhong = Shader(gl, WebGLRenderingContext.FRAGMENT_SHADER, "textured_phong-fs.glsl")
-    val vsTransform = Shader(gl, WebGLRenderingContext.VERTEX_SHADER, "transform-vs.glsl")
-    val texturedPhongProgram = Program(gl,vsTransform,fsTexturedPhong)
+    val texturedPhongProgram = Program(gl,shaderMaker.vsTransform,shaderMaker.fsTexturedPhong)
 
     val pokeMaterial = Material(texturedPhongProgram).apply {
       this["colorTexture"]?.set(Texture2D(gl,"media/json/slowpoke/YadonEyeDh.png"))
@@ -200,13 +199,15 @@ class Scene (
   val gameObjects = ArrayList<GameObject>()
   private val car = makeCar()
   private val helicopter = Helicopter(car)
-  private val tree = GameObject(*treeGeometry.map { Mesh(makeTreeMaterial(), it) }.toTypedArray())
-  private val smoothTree = GameObject(*smoothTreeGeometry.map { Mesh(makeTreeMaterial(), it) }.toTypedArray())
+  private val smoothTree = GameObject(*geometryMaker.treeGeometry.map { Mesh(makeTreeMaterial(), it) }.toTypedArray())
   init {
       smoothTree.position.y = 3f
   }
   private val blue = GameObject(*poke)
   private val steeringWheel = GameObject(Mesh(texturedMaterial, TexturedQuadGeometry(gl)))
+  private val building = GameObject(*geometryMaker.cubeGeometry.map { Mesh(makeBuildingMaterial(), it) }.toTypedArray()).apply {
+    scale.set(100f,100f,100f)
+  }
 
   init {
     steeringWheel.scale.set(0.5f,0.5f,0.5f)
@@ -227,21 +228,22 @@ class Scene (
   init {
     gameObjects += car
     gameObjects += helicopter
+    gameObjects += building
     //gameObjects += tree
     gameObjects += smoothTree
     gameObjects.add(
-      GameObject(*balloonGeometry.map { Mesh(phongMaterial2, it) }.toTypedArray()).apply {
+      GameObject(*geometryMaker.balloonGeometry.map { Mesh(phongMaterial2, it) }.toTypedArray()).apply {
         position.set(50f,100f,30f,1f)
       }
     )
 
 
-    gameObjects.add(GameObject(*sphereGeometry.map { Mesh(envmappedMaterial, it) }.toTypedArray()).apply {
+    gameObjects.add(GameObject(*geometryMaker.sphereGeometry.map { Mesh(envmappedMaterial, it) }.toTypedArray()).apply {
       position.set(lightPos * 100f)
     })
     val radius = 27f
     for (i in 0 until 5) {
-      gameObjects += GameObject(*exhibitGeometries.map { Mesh(phongMaterial, it) }.toTypedArray()).apply{
+      gameObjects += GameObject(*geometryMaker.pokemonGeometry.map { Mesh(phongMaterial, it) }.toTypedArray()).apply{
         val phi = i.toFloat() / 5f * PI.toFloat() * 2f
         yaw = i.toFloat()
         position.set(
@@ -317,7 +319,7 @@ class Scene (
   private fun makeInfinitePane(): GameObject {
     val vsPane = Shader(gl, GL.VERTEX_SHADER, "pane-vs.glsl")
     val paneTexture2D = Texture2D(gl,"media/square_city_road.jpg")
-    val paneProgram = Program(gl,vsPane,fsTextured)
+    val paneProgram = Program(gl,vsPane,shaderMaker.fsTextured)
     val paneMaterial = Material(paneProgram).apply {
       this["colorTexture"]?.set( paneTexture2D )
     }
@@ -330,7 +332,7 @@ class Scene (
   private fun makeQuad(size:Float): GameObject {
     val paneTexture2D = Texture2D(gl,"media/square_city_road.jpg")
 
-    val paneProgram = Program(gl,vsTransform,fsTextured)
+    val paneProgram = Program(gl,shaderMaker.vsTransform,shaderMaker.fsTextured)
     val paneMaterial = Material(paneProgram).apply {
       this["colorTexture"]?.set( paneTexture2D )
     }
