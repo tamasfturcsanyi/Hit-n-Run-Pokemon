@@ -16,16 +16,6 @@ import vision.gears.webglmath.Vec3
 import vision.gears.webglmath.Vec4
 import kotlin.math.*
 
-fun Mat4.print(){
-    val m = storage
-    println(""" 
-        m00 : ${m[0]}, m01: ${m[4]}, m02: ${m[8]}, m03: ${m[12]},
-        m10 : ${m[1]}, m11: ${m[5]}, m12: ${m[9]}, m13: ${m[13]},
-        m20 : ${m[2]}, m21: ${m[6]}, m22: ${m[10]}, m23: ${m[14]},
-        m30 : ${m[3]}, m31: ${m[7]}, m32: ${m[11]}, m33: ${m[15]}
-    """.trimIndent())
-}
-
 
 private const val CAR_SPEED = 100.0f
 private const val STEERING_SPEED = 0.5f

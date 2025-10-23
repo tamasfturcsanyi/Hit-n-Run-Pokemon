@@ -293,8 +293,8 @@ class Scene (
     }
   }
 
-  init {
-    gameObjects += makeCity(5)
+  private var city = makeCity(9).apply {
+    forEach { it.update() }
   }
 
   val timeAtFirstFrame = Date().getTime()
@@ -354,8 +354,6 @@ class Scene (
     bluePoke.position.set(circlerPos)
   }
 
-  val offset = Vec3(0f, 20f, -50f)
-
   private fun preRender(gl: WebGL2RenderingContext, keysPressed: Set<String>){
     val timeAtThisFrame = Date().getTime()
     val dt = (timeAtThisFrame - timeAtLastFrame).toFloat() / 1000.0f
@@ -366,6 +364,12 @@ class Scene (
       frameCount = 0
     }
     frameCount = frameCount+1
+
+    if("R" in keysPressed){
+      city = makeCity(9).apply {
+        forEach { it.update() }
+      }
+    }
 
     when (currentCameraMode) {
       CameraModes.Helicopter ->{
@@ -504,6 +508,8 @@ class Scene (
 
     backgroundMesh.draw(currentCamera)
     gameObjects.forEach { it.draw( currentCamera, *lights ) }
+    city.forEach { it.draw(currentCamera, *lights) }
+
     steeringWheel.draw(hudCamera)
   }
 

@@ -55,7 +55,6 @@ class Helicopter(val car: Car) : GameObject() {
             angularMomentum *= exp(-dt * dragC * invMass)
 
             lookAt += lookatDiff * dt * angularVelocity
-            println(angularVelocity)
             return true
         }
     }
