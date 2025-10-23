@@ -90,19 +90,6 @@ class Scene (
   )
 
 
-  val phongProgram = Program(gl, shaderStorage.vsTransform,shaderStorage. fsPhong)
-  val phongMaterial = Material(phongProgram).apply {
-    this["kd"]?.set(Vec3(0.6f, 0.2f, 0.1f))
-    this["ks"]?.set(Vec3(1f, 1f, 1f))
-    this["shininess"]?.set(15f)
-  }
-
-  val phongMaterial2 = Material(phongProgram).apply {
-    this["kd"]?.set(Vec3(0.1f, 0.2f, 0.6f))
-    this["ks"]?.set(Vec3(1f, 1f, 1f))
-    this["shininess"]?.set(15f)
-  }
-
 
 
 
@@ -122,9 +109,6 @@ class Scene (
 
   val lightPos = Vec4(-1.0f, 1.0f, 0.5f, 0.0f)
 
-  fun makeCar(): Car {
-      return Car(gl)
-  }
 
   fun makeSpin(gameObject: GameObject): GameObject.Motion {
     return object : GameObject.Motion(gameObject) {
@@ -172,7 +156,10 @@ class Scene (
   }
 
   val gameObjects = ArrayList<GameObject>()
-  private val car = makeCar()
+  private val car = Car(geometryStorage, materialStorage).apply {
+    move = autoMotion
+  }
+  private val otherCar = Car(geometryStorage, materialStorage)
   private val helicopter = Helicopter(car)
   private val blue = GameObject(*poke)
   private val steeringWheel = GameObject(Mesh(texturedMaterial, TexturedQuadGeometry(gl)))
@@ -196,10 +183,11 @@ class Scene (
 
   init {
     gameObjects += car
+    gameObjects += otherCar
     gameObjects += helicopter
     //gameObjects += tree
     gameObjects.add(
-      GameObject(*geometryStorage.balloonGeometry.map { Mesh(phongMaterial2, it) }.toTypedArray()).apply {
+      GameObject(*geometryStorage.balloonGeometry.map { Mesh(materialStorage.phongMaterial2, it) }.toTypedArray()).apply {
         position.set(50f,100f,30f,1f)
       }
     )
@@ -210,7 +198,7 @@ class Scene (
     })
     val radius = 27f
     for (i in 0 until 5) {
-      gameObjects += GameObject(*geometryStorage.pokemonGeometry.map { Mesh(phongMaterial, it) }.toTypedArray()).apply{
+      gameObjects += GameObject(*geometryStorage.pokemonGeometry.map { Mesh(materialStorage.phongMaterial, it) }.toTypedArray()).apply{
         val phi = i.toFloat() / 5f * PI.toFloat() * 2f
         yaw = i.toFloat()
         position.set(

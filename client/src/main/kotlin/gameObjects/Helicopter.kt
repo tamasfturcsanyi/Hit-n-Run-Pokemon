@@ -1,6 +1,7 @@
 package gameObjects
 
 import GameObject
+import PhysicsBody
 import vision.gears.webglmath.UniformProvider
 import vision.gears.webglmath.Vec3
 import kotlin.math.PI
@@ -13,11 +14,7 @@ class Helicopter(val car: Car) : GameObject() {
     }
     private val offset = Vec3(0f, 40f, -30f)
 
-    private val velocity = Vec3()
-    private val momentum = Vec3()
-    private val force = Vec3()
-    private val invMass = 1f
-    private val dragC = 2f
+    private val physicsBody = PhysicsBody()
 
     val lookAt = Vec3(car.position)
 
@@ -37,24 +34,20 @@ class Helicopter(val car: Car) : GameObject() {
             val targetPos = car.position + ((offset).xyz0 * car.modelMatrix).xyz
             val diff = targetPos - gameObject.position
             offset.y = 10f + diff.length()/2
-            force.set(diff)
-            force *= 2f
+            physicsBody.force.set( (diff * 2f) )
 
-            momentum += force * dt
-            velocity.set(momentum * invMass)
+            physicsBody.move(dt)
 
-            position += velocity * dt
-            momentum *= exp(-dt * dragC * invMass)
-
+            position.set(physicsBody.position)
 
             val lookatDiff = car.position - lookAt
             //var targetYaw = PI.toFloat() + atan2(car.position.x - gameObject.position.x,car.position.z - gameObject.position.z)
             torque = lookatDiff.length()/4f
 
             angularMomentum += torque * dt
-            angularVelocity = angularMomentum * invMass
+            angularVelocity = angularMomentum
 
-            angularMomentum *= exp(-dt * dragC * invMass)
+            angularMomentum *= exp(-dt)
 
             lookAt += lookatDiff * dt * angularVelocity
             return true
@@ -62,6 +55,7 @@ class Helicopter(val car: Car) : GameObject() {
     }
     init {
         position.set(offset)
+        physicsBody.position.set(position)
         move = helicopterMotion
     }
 }

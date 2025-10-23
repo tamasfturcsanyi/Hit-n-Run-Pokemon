@@ -4,10 +4,16 @@ import GameObject
 import JsonLoader
 import Material
 import Mesh
+import PhysicsBody
 import Program
 import Shader
 import Texture2D
 import WebGL2RenderingContext
+import collisionBodies.CollisionBody
+import collisionBodies.CollisionSphere
+import collisionBodies.HasCollisionBody
+import helpers.GeometryStorage
+import helpers.MaterialStorage
 import org.khronos.webgl.WebGLRenderingContext
 import org.khronos.webgl.get
 import vision.gears.webglmath.Mat4
@@ -20,41 +26,38 @@ import kotlin.math.*
 private const val CAR_SPEED = 100.0f
 private const val STEERING_SPEED = 0.5f
 
-class  Car(gl: WebGL2RenderingContext) : GameObject() {
+class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) : GameObject(),HasCollisionBody {
     companion object{
-        val jsonLoader = JsonLoader()
-
         const val wheelOffsetX = 7f
         const val wheelOffsetY = -3f
         const val wheelOffsetZFront = 14f
         const val wheelOffsetZBack = -11f
-
-        private fun makeBodyGeometries(gl:WebGL2RenderingContext) = jsonLoader.loadGeometries(gl, "media/json/chevy/chassis.json")
-        private fun makeWheelGeometries(gl:WebGL2RenderingContext) = jsonLoader.loadGeometries(gl,"media/json/chevy/wheel.json")
-
-        private fun makeCarMaterial(gl: WebGL2RenderingContext): Material {
-
-            val fsTexturedPhong = Shader(gl, WebGLRenderingContext.FRAGMENT_SHADER, "textured_phong-fs.glsl")
-            val vsTransform = Shader(gl, WebGLRenderingContext.VERTEX_SHADER, "transform-vs.glsl")
-            val texturedPhongProgram = Program(gl,vsTransform,fsTexturedPhong)
-
-            val carMaterial = Material(texturedPhongProgram).apply {
-                this["colorTexture"]?.set(Texture2D(gl,"media/json/chevy/chevy.png"))
-                this["kd"]?.set(Vec3(0.3f, 0.3f, 0.3f))
-                this["ks"]?.set(Vec3(0.1f, .1f, 0.1f))
-                this["shininess"]?.set(50f)
-            }
-
-            return carMaterial
-        }
-
-        private fun makeSphereGeometries(gl: WebGL2RenderingContext) = jsonLoader.loadGeometries(gl, "media/json/sphere.json")
     }
 
-    val material:Material = makeCarMaterial(gl)
-    val body:GameObject = GameObject(*makeBodyGeometries(gl).map { Mesh(makeCarMaterial(gl), it) }.toTypedArray()).apply { parent = this@Car }
-    private val wheelGeometry = makeWheelGeometries(gl)
-    private val sphereGeometry = makeSphereGeometries(gl)
+    val material:Material = materialStorage.carMaterial
+
+    val body:GameObject = GameObject(*geometryStorage.carBodyGeometry.map { Mesh(materialStorage.carMaterial, it) }.toTypedArray()).apply { parent = this@Car }
+    private val wheelGeometry = geometryStorage.wheelGeometry
+    private val sphereGeometry = geometryStorage.sphereGeometry
+
+
+    private val collisionBody = CollisionSphere(position, 10f)
+    private val collisionSphere = GameObject(*sphereGeometry.map { Mesh(materialStorage.phongMaterial, it) }.toTypedArray()).apply {
+        this.scale.set(collisionBody.radius,collisionBody.radius,collisionBody.radius)
+        this.parent = this@Car
+    }
+
+    private val physicsBody = PhysicsBody()
+    init {
+        physicsBody.position.set(position)
+    }
+
+
+    private val collisionSphere2 = GameObject(*sphereGeometry.map { Mesh(materialStorage.phongMaterial2, it) }.toTypedArray()).apply {
+        this.position.z = 10f
+        this.scale.set(0.1f,0.1f,0.1f)
+        this.parent = this@Car
+    }
 
     private val wheels:List<GameObject> = arrayListOf(
         GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
@@ -163,7 +166,6 @@ class  Car(gl: WebGL2RenderingContext) : GameObject() {
     }
 
     init {
-        move = autoMotion
         position.y = 6f
     }
 
@@ -172,6 +174,8 @@ class  Car(gl: WebGL2RenderingContext) : GameObject() {
     override fun draw(vararg uniformProviders: UniformProvider) {
         body.draw(*uniformProviders)
         wheels.forEach { it.draw(*uniformProviders) }
+        collisionSphere.draw(*uniformProviders)
+        collisionSphere2.draw(*uniformProviders)
         if(wheelsTurned){
             orbs.forEach { it.draw(*uniformProviders) }
             rotationPointWheel.draw(*uniformProviders)
@@ -184,5 +188,11 @@ class  Car(gl: WebGL2RenderingContext) : GameObject() {
         wheels.forEach { it.update() }
         rotationPointWheel.update()
         orbs.forEach { it.update() }
+        collisionSphere.update()
+        collisionSphere2.update()
+    }
+
+    override fun getBodies(): List<CollisionBody> {
+        return listOf(collisionBody)
     }
 }
