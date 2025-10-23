@@ -4,21 +4,26 @@ import vision.gears.webglmath.Vec3
 import kotlin.math.abs
 
 class CollisionSphere(val position:Vec3, val radius:Float):CollisionBody {
-    override fun collision(otherBody: CollisionBody): Vec3 {
+    override fun collision(otherBody: CollisionBody): Vec3? {
         if(otherBody !is CollisionSphere){
-            return Vec3.zeros.clone()
+            return null
         }
 
         val diff = position - otherBody.position
         val dist = diff.length()
+        if (dist < 0.01f){
+            return null
+        }
 
         if(dist > radius + otherBody.radius){
-            return Vec3.zeros.clone()
+            return null
         }
+
         val force=(diff.normalize())
 
-        val forceLength = abs(dist - radius - otherBody.radius)
+        val forceLength = radius + otherBody.radius - dist
 
-        return force*forceLength
+        println(forceLength)
+        return force * 100f / forceLength
     }
 }

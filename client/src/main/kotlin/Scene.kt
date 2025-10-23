@@ -159,7 +159,9 @@ class Scene (
   private val car = Car(geometryStorage, materialStorage).apply {
     move = autoMotion
   }
-  private val otherCar = Car(geometryStorage, materialStorage)
+  private val otherCar = Car(geometryStorage, materialStorage).apply {
+    this.position.z = 120f
+  }
   private val helicopter = Helicopter(car)
   private val blue = GameObject(*poke)
   private val steeringWheel = GameObject(Mesh(texturedMaterial, TexturedQuadGeometry(gl)))

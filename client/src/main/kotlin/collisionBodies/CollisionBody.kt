@@ -5,6 +5,6 @@ import vision.gears.webglmath.Vec3
 interface CollisionBody {
 
 
-    fun collision(otherBody:CollisionBody):Vec3
+    fun collision(otherBody:CollisionBody): Vec3?
 
 }

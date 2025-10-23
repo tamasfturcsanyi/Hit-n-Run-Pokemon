@@ -1,20 +1,14 @@
 package gameObjects
 
 import GameObject
-import JsonLoader
 import Material
 import Mesh
 import PhysicsBody
-import Program
-import Shader
-import Texture2D
-import WebGL2RenderingContext
 import collisionBodies.CollisionBody
 import collisionBodies.CollisionSphere
 import collisionBodies.HasCollisionBody
 import helpers.GeometryStorage
 import helpers.MaterialStorage
-import org.khronos.webgl.WebGLRenderingContext
 import org.khronos.webgl.get
 import vision.gears.webglmath.Mat4
 import vision.gears.webglmath.UniformProvider
@@ -49,6 +43,7 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
 
     private val physicsBody = PhysicsBody()
     init {
+        position.y = 6f
         physicsBody.position.set(position)
     }
 
@@ -133,8 +128,31 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
             }else{
                 position += forward * velocity * dt
             }
+            collide(interactors,dt)
+
+
+            //physicsBody.move(dt)
+            //position += physicsBody.velocity * dt
+            //physicsBody.position.set(position)
+
             return true
         }
+    }
+
+    private fun collide(interactors: ArrayList<GameObject>, dt: Float){
+        val force = Vec3.zeros.clone()
+        interactors.filterIsInstance<HasCollisionBody>().filter { h -> h != this }.forEach {
+            for (body in it.getBodies()){
+                val col = collisionBody.collision(body) ?: continue
+                force += col
+            }
+        }
+        //physicsBody.impulse.set(physicsBody.impulse + force)
+        //position += force * dt
+        if(force.length() > 0.1f){
+            velocity *= -1.5f
+        }
+        //println("x: ${force.x},y: ${force.y}, z: ${force.z}")
     }
 
     private fun turnWheels(dt: Float) {
@@ -165,9 +183,6 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
         position.set(newMat.storage[3], newMat.storage[7], newMat.storage[11])
     }
 
-    init {
-        position.y = 6f
-    }
 
 
 
@@ -183,6 +198,7 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
     }
 
     override fun update() {
+        collisionBody.position.set(position)
         super.update()
         body.update()
         wheels.forEach { it.update() }

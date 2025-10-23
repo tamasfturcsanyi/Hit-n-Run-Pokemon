@@ -27,8 +27,8 @@ class PhysicsBody {
         if(abs(momentum.length()) < 0.001f){
             momentum.set(0f,0f,0f)
         }
-        force.set(Vec3.zeros)
-        impulse.set(Vec3.zeros)
+        force.set(Vec3.zeros.clone())
+        impulse.set(Vec3.zeros.clone())
     }
 
 }
