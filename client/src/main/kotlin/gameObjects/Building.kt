@@ -19,9 +19,10 @@ class Building(position: Vec3,val geometryStorage: GeometryStorage,val materialS
         return List(size * size) { i: Int ->
             val x = i % size
             val z = i / size
-            val off = thisScale/size
+            val off = 0.67f
             if((x == 0 || x == size-1) || (z == 0 || z == size-1)){
-                CollisionSphere(this, this.geometryStorage, materialStorage, thisScale/size, Vec3(off + x * off * 2f,-off, off + z * off * 2f) ).apply { visible = true }
+                CollisionSphere(this, geometryStorage, materialStorage, off *32f , Vec3( -off + x * off,-off * 1.5f,-off + z * off) ).apply {
+                    visible = true }
             }else
                 null
 
@@ -41,7 +42,8 @@ class Building(position: Vec3,val geometryStorage: GeometryStorage,val materialS
         yaw = PI.toFloat()/2 * App.random.nextInt(4)
 
 
-        this.collisionSpheres = listOf()
+
+        this.collisionSpheres = makeCollisionSpheres(3)
     }
 
     override fun getBodies(): List<CollisionBody> {
