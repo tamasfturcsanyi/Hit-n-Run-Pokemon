@@ -11,6 +11,7 @@ import helpers.ObjectMaker
 import helpers.ShaderStorage
 import vision.gears.webglmath.UniformProvider
 import vision.gears.webglmath.Vec2
+import vision.gears.webglmath.Vec3
 
 const val TREE_CHANCE = 0.2f
 
@@ -19,23 +20,23 @@ class CityBlock(val gl: WebGL2RenderingContext, geometryStorage: GeometryStorage
     val children :List<GameObject>
 
     init {
-        val v1 = Vec2(-135f,-135f)
-        val v2 = Vec2(135f,-135f)
-        val v3 = Vec2(-135f,135f)
-        val v4 = Vec2(135f,135f)
+        val v1 = Vec3(-135f,0f,-135f)
+        val v2 = Vec3(135f,0f,-135f)
+        val v3 = Vec3(-135f,0f,135f)
+        val v4 = Vec3(135f,0f,135f)
 
         val fixChildren = mutableListOf(
             ObjectMaker.makeCityQuad(gl, shaderStorage),
-            if(App.random.nextFloat() > TREE_CHANCE || border) ObjectMaker.makeBuilding(gl,materialStorage ,v1) else ObjectMaker.makeTree(geometryStorage,materialStorage, v1),
-            if(App.random.nextFloat() > TREE_CHANCE|| border) ObjectMaker.makeBuilding(gl,materialStorage,v2) else ObjectMaker.makeTree(geometryStorage,materialStorage, v2),
-            if(App.random.nextFloat() > TREE_CHANCE|| border) ObjectMaker.makeBuilding(gl,materialStorage,v3) else ObjectMaker.makeTree(geometryStorage,materialStorage, v3),
-            if(App.random.nextFloat() > TREE_CHANCE|| border) ObjectMaker.makeBuilding(gl,materialStorage,v4) else ObjectMaker.makeTree(geometryStorage,materialStorage, v4),
+            if(App.random.nextFloat() > TREE_CHANCE || border) Building(v1,geometryStorage,materialStorage) else Tree(v1,geometryStorage,materialStorage),
+            if(App.random.nextFloat() > TREE_CHANCE|| border) Building(v2,geometryStorage,materialStorage) else Tree(v2,geometryStorage,materialStorage),
+            if(App.random.nextFloat() > TREE_CHANCE|| border) Building(v3,geometryStorage,materialStorage) else Tree(v3,geometryStorage,materialStorage),
+            if(App.random.nextFloat() > TREE_CHANCE|| border) Building(v4,geometryStorage,materialStorage) else Tree(v4,geometryStorage,materialStorage),
         )
-        val place = Vec2(135f,0f)
+        val place = Vec3(135f,0f,0f)
         for(i in 0 until 4){
-            place.set(place.y,-place.x)
+            place.set(place.z,0f,-place.x)
             if(App.random.nextInt(10) == 0 || border){
-                fixChildren += ObjectMaker.makeBuilding(gl,materialStorage,place)
+                fixChildren += Building(place,geometryStorage,materialStorage)
             }
         }
 

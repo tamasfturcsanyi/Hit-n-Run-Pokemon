@@ -2,7 +2,6 @@ package gameObjects
 
 import GameObject
 import Mesh
-import WebGL2RenderingContext
 import collisionBodies.CollisionBody
 import collisionBodies.CollisionSphere
 import collisionBodies.HasCollisionBody
