@@ -2,10 +2,7 @@ import gameObjects.Car
 import gameObjects.CityBlock
 import gameObjects.Helicopter
 import helpers.GeometryMaker
-import helpers.MaterialMaker
-import helpers.ObjectMaker
 import helpers.ShaderMaker
-import org.khronos.webgl.WebGLRenderingContext
 import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.HTMLDivElement
 import org.khronos.webgl.WebGLRenderingContext as GL
@@ -36,6 +33,8 @@ class Scene (
     val overlay : HTMLDivElement,
     val canvas : HTMLCanvasElement
 ) : UniformProvider("scene") {
+
+  val random = Random(0)
 
   private lateinit var defaultFramebuffer : DefaultFramebuffer
   private lateinit var postProcFramebuffer: Framebuffer
@@ -281,10 +280,21 @@ class Scene (
     }
   )
 
-
+  private fun makeCity(size: Int): Array<GameObject> {
+    return Array<GameObject>(size * size) { i: Int ->
+      CityBlock(gl, geometryMaker, shaderMaker).apply {
+        val x = i % size
+        val z = i / size
+        position.x = x * 250f + 250f * random.nextInt(2)
+        position.z = z * 250f + 250f * random.nextInt(2)
+        position += Vec3.Companion.makeRandom(0f,0.9f)
+        yaw = PI.toFloat()/2 * random.nextInt(4)
+      }
+    }
+  }
 
   init {
-    gameObjects.add(CityBlock(gl,geometryMaker,shaderMaker))
+    gameObjects += makeCity(5)
   }
 
   val timeAtFirstFrame = Date().getTime()
