@@ -5,6 +5,7 @@ import kotlin.math.abs
 
 class CollisionSphere(private val _position:Vec3, val radius:Float, val offset:Vec3 = Vec3.zeros.clone()):CollisionBody {
 
+    val ogOffset = offset.clone()
     fun getPosition() = _position + offset
 
     override fun collision(otherBody: CollisionBody): Vec3? {

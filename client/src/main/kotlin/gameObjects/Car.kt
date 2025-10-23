@@ -46,13 +46,12 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
     private val displaySpheres = listOf(
         GameObject(*sphereGeometry.map { Mesh(materialStorage.phongMaterial, it) }.toTypedArray()).apply {
             this.scale.set(collisionBodies[0].radius,collisionBodies[0].radius,collisionBodies[0].radius)
-            this.parent = this@Car
-            this.position.set(Vec3(0f,0f,backCollisionBody))
         } ,
         GameObject(*sphereGeometry.map { Mesh(materialStorage.phongMaterial, it) }.toTypedArray()).apply {
             this.scale.set(collisionBodies[1].radius,collisionBodies[1].radius,collisionBodies[1].radius)
-            this.position.set(Vec3(0f,0f,frontCollisionBody))
-            this.parent = this@Car
+        },
+        GameObject(*sphereGeometry.map { Mesh(materialStorage.phongMaterial, it) }.toTypedArray()).apply {
+            this.scale.set(collisionBodies[2].radius,collisionBodies[2].radius,collisionBodies[2].radius)
         }
     )
 
@@ -203,6 +202,8 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
         rotationPointWheel.update()
         orbs.forEach { it.update() }
         if(showCollisionBodies){
+            collisionBodies.forEach { it.offset.set(it.ogOffset.xyz1 * Mat4().rotate(yaw, Vec3(0f,1f,0f))) }
+            displaySpheres.forEachIndexed { index, gameObject -> gameObject.position.set(collisionBodies[index].getPosition()) }
             displaySpheres.forEach { it.update() }
         }
     }
