@@ -78,7 +78,6 @@ class Scene (
 
   val geometryMaker = GeometryMaker(gl)
   private val jsonLoader = JsonLoader()
-  //val blenderGeometry = jsonLoader.loadGeometries(gl,)
 
   val poke = jsonLoader.loadMeshes(gl,"media/json/slowpoke/Slowpoke.json",
     makePokeMaterial(),
@@ -205,8 +204,19 @@ class Scene (
   }
   private val blue = GameObject(*poke)
   private val steeringWheel = GameObject(Mesh(texturedMaterial, TexturedQuadGeometry(gl)))
-  private val building = GameObject(*geometryMaker.cubeGeometry.map { Mesh(makeBuildingMaterial(), it) }.toTypedArray()).apply {
-    scale.set(100f,100f,100f)
+  private val buildings = makeBuildings(10)
+
+  private fun makeBuilding(i:Int): GameObject {
+    return GameObject(*geometryMaker.buildingGeometry.map { Mesh(makeBuildingMaterial(), it) }.toTypedArray()).apply {
+      scale.set(80f,80f,80f)
+      position.y = 79f
+      position.x = i * 200f
+    }
+  }
+
+  private fun makeBuildings(count:Int): Array<GameObject> {
+    val buildings = Array<GameObject>(count, ::makeBuilding)
+    return buildings
   }
 
   init {
@@ -228,7 +238,7 @@ class Scene (
   init {
     gameObjects += car
     gameObjects += helicopter
-    gameObjects += building
+    gameObjects += buildings
     //gameObjects += tree
     gameObjects += smoothTree
     gameObjects.add(
@@ -348,8 +358,8 @@ class Scene (
   }
 
   init {
-    //gameObjects.add(makeQuad(250f))
-    gameObjects.add(makeInfinitePane())
+    gameObjects.add(makeQuad(250f))
+    //gameObjects.add(makeInfinitePane())
   }
 
   val timeAtFirstFrame = Date().getTime()
