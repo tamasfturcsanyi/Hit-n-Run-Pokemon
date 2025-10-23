@@ -24,8 +24,6 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
         const val wheelOffsetY = -3f
         const val wheelOffsetZFront = 14f
         const val wheelOffsetZBack = -11f
-
-        var showCollisionBodies = true
     }
 
     val material:Material = materialStorage.carMaterial
@@ -33,6 +31,10 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
     val body:GameObject = GameObject(*geometryStorage.carBodyGeometry.map { Mesh(materialStorage.carMaterial, it) }.toTypedArray()).apply { parent = this@Car }
     private val wheelGeometry = geometryStorage.wheelGeometry
     private val sphereGeometry = geometryStorage.sphereGeometry
+    private val sphere = GameObject(*sphereGeometry.map { Mesh(material,it) }.toTypedArray()).apply {
+        parent = this@Car
+        scale.set( 500f,500f,500f)
+    }
 
     val frontZ = 14f
     val backZ = -13f
@@ -101,7 +103,7 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
                 val speed = STEERING_SPEED * if(drivingWheel > 0f) 2f else 1f
                 drivingWheel -= dt * speed
             }else if(!("SPACE" in keysPressed) && abs(drivingWheel) > 0.01f){
-                drivingWheel -= sign(drivingWheel) * 1f * dt
+                drivingWheel -= min(sign(drivingWheel) * 1f * dt, abs(drivingWheel))
             }
 
             if("UP" in keysPressed){
@@ -111,7 +113,7 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
                 velocity -= dt * CAR_SPEED
             }
 
-            drivingWheel =  drivingWheel.coerceIn(-PI.toFloat()/4f, PI.toFloat()/4f)
+            drivingWheel = drivingWheel.coerceIn(-PI.toFloat()/4f, PI.toFloat()/4f)
 
             wheels.forEach { it.pitch += velocity / 3f * dt }
 
@@ -178,9 +180,6 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
     override fun draw(vararg uniformProviders: UniformProvider) {
         body.draw(*uniformProviders)
         wheels.forEach { it.draw(*uniformProviders) }
-        if(showCollisionBodies){
-            collisionBodies.forEach { it.draw(*uniformProviders)}
-        }
         if(wheelsTurned){
             orbs.forEach { it.draw(*uniformProviders) }
             rotationPointWheel.draw(*uniformProviders)
