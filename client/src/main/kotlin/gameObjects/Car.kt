@@ -123,6 +123,8 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
             }else{
                 position += forward * velocity * dt
             }
+
+            collisionBodies.forEach { it.tick(dt) }
             collide(interactors,dt)
 
 

@@ -9,6 +9,7 @@ import vision.gears.webglmath.Vec3
 class CollisionSphere(parent:GameObject,geometryStorage: GeometryStorage,materialStorage: MaterialStorage,val radius:Float, val offset:Vec3 = Vec3.zeros.clone())
     :CollisionBody, GameObject(*geometryStorage.sphereGeometry.map { Mesh(materialStorage.phongMaterial, it) }.toTypedArray())
 {
+    var ct = 0f
 
     init {
         position.set(offset)
@@ -42,7 +43,7 @@ class CollisionSphere(parent:GameObject,geometryStorage: GeometryStorage,materia
     }
 
     override fun isCollision(otherBody: CollisionBody): Boolean {
-        if(otherBody !is CollisionSphere){
+        if(otherBody !is CollisionSphere || ct < 0.1f){
             return false
         }
 
@@ -57,6 +58,11 @@ class CollisionSphere(parent:GameObject,geometryStorage: GeometryStorage,materia
         }
 
         //println("dog")
+        ct = 0f
         return true
+    }
+
+    fun tick(dt:Float){
+        ct += dt
     }
 }
