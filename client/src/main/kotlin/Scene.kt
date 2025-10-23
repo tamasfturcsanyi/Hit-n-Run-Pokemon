@@ -1,6 +1,7 @@
 import gameObjects.Car
 import gameObjects.CityBlock
 import gameObjects.Helicopter
+import gameObjects.Pokemon
 import helpers.GeometryStorage
 import helpers.MaterialStorage
 import helpers.ShaderStorage
@@ -80,15 +81,6 @@ class Scene (
   }
   val backgroundMesh = Mesh(backgroundMaterial, quadGeometry)
 
-  private val jsonLoader = JsonLoader()
-
-  val poke = jsonLoader.loadMeshes(gl,"media/json/slowpoke/Slowpoke.json",
-    makePokeMaterial(),
-    makePokeEyeMaterial()
-  )
-
-
-
 
 
   val texturedProgram = Program(gl,shaderStorage.vsTrafo,shaderStorage.fs2DTextured)
@@ -107,34 +99,6 @@ class Scene (
 
   val lightPos = Vec4(-1.0f, 1.0f, 0.5f, 0.0f)
 
-  private fun makePokeMaterial():Material {
-
-
-    val texturedPhongProgram = Program(gl,shaderStorage.vsTransform,shaderStorage.fsTexturedPhong)
-
-    val pokeMaterial = Material(texturedPhongProgram).apply {
-      this["colorTexture"]?.set(Texture2D(gl,"media/json/slowpoke/YadonDh.png"))
-      this["kd"]?.set(Vec3(0.3f, 0.3f, 0.3f))
-      this["ks"]?.set(Vec3(0.01f, .01f, 0.01f))
-      this["shininess"]?.set(100f)
-    }
-
-    return pokeMaterial
-  }
-
-  private fun makePokeEyeMaterial():Material {
-    val texturedPhongProgram = Program(gl,shaderStorage.vsTransform,shaderStorage.fsTexturedPhong)
-
-    val pokeMaterial = Material(texturedPhongProgram).apply {
-      this["colorTexture"]?.set(Texture2D(gl,"media/json/slowpoke/YadonEyeDh.png"))
-      this["kd"]?.set(Vec3(0.3f, 0.3f, 0.3f))
-      this["ks"]?.set(Vec3(0.01f, .01f, 0.01f))
-      this["shininess"]?.set(100f)
-    }
-
-    return pokeMaterial
-  }
-
   val gameObjects = ArrayList<GameObject>()
   private val car = Car(geometryStorage, materialStorage).apply {
     move = autoMotion
@@ -150,7 +114,7 @@ class Scene (
     },
   )
   private val helicopter = Helicopter(car)
-  private val blue = GameObject(*poke)
+  private val blue = Pokemon(gl,materialStorage)
   private val steeringWheel = GameObject(Mesh(texturedMaterial, TexturedQuadGeometry(gl)))
 
 
@@ -300,12 +264,6 @@ class Scene (
     }
     frameCount = frameCount+1
 
-    if("R" in keysPressed){
-      city = makeCity(9).apply {
-        forEach { it.update() }
-      }
-    }
-
     when (currentCameraMode) {
       CameraModes.Helicopter ->{
         camera.position.set(helicopter.position)
@@ -325,8 +283,8 @@ class Scene (
         camera.lookAt(car.position)
       }
       CameraModes.Hood->{
-        val acctualOffset = (hoodOffset.xyz1 * Mat4().rotate(car.yaw, Vec3(0f,1f,0f))).xyz
-        camera.position.set(car.position + acctualOffset)
+        val actualOffset = (hoodOffset.xyz1 * Mat4().rotate(car.yaw, Vec3(0f,1f,0f))).xyz
+        camera.position.set(car.position + actualOffset)
         camera.lookAt((Vec3(0f,0f,100000f).xyz1 * Mat4().rotate(car.yaw, Vec3(0f,1f,0f))).xyz)
       }
     }
@@ -339,7 +297,7 @@ class Scene (
     gl.clearColor(0.3f, 0.0f, 0.3f, 1.0f)
     gl.clearDepth(1.0f)
 
-    animateBluePoke(delta = dt)
+    //animateBluePoke(delta = dt)
 
     val spawn = ArrayList<GameObject>()
     val killList = ArrayList<GameObject>()
@@ -419,7 +377,7 @@ class Scene (
     motionBlur(gl, currentCamera = confusedCamera)
   }
 
-  fun updateConfusedCamera() {
+  private fun updateConfusedCamera() {
     confusedCamera.position.set(camera.position)
     confusedCamera.position += camera.right * App.random.nextFloat()
     confusedCamera.position += camera.up * App.random.nextFloat()

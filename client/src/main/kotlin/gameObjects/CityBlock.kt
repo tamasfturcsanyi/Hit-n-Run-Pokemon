@@ -15,10 +15,27 @@ import vision.gears.webglmath.Vec2
 import vision.gears.webglmath.Vec3
 
 const val TREE_CHANCE = 0.2f
+const val POKEMON_CHANCE = 1f
 
-class CityBlock(val gl: WebGL2RenderingContext,val geometryStorage: GeometryStorage,shaderStorage: ShaderStorage,val materialStorage: MaterialStorage, border:Boolean = false) : GameObject(),HasCollisionBody {
+class CityBlock(val gl: WebGL2RenderingContext,geometryStorage: GeometryStorage,shaderStorage: ShaderStorage,materialStorage: MaterialStorage, border:Boolean = false) : GameObject(),HasCollisionBody {
 
     val children :List<GameObject>
+
+    val poke :GameObject? = if(App.random.nextFloat() < POKEMON_CHANCE) Pokemon(gl,materialStorage,Vec3(47f,0f,47f)) else null
+
+    val cityBlockMotion = object : Motion(this) {
+        override fun invoke(
+            dt: Float,
+            t: Float,
+            keysPressed: Set<String>,
+            interactors: ArrayList<GameObject>,
+            spawn: ArrayList<GameObject>
+        ): Boolean {
+            poke?.move?.invoke(dt, t, keysPressed, interactors, spawn)
+
+            return true
+        }
+    }
 
     init {
         val v1 = Vec3(-135f,0f,-135f)
@@ -40,7 +57,11 @@ class CityBlock(val gl: WebGL2RenderingContext,val geometryStorage: GeometryStor
                 fixChildren += Building(place,geometryStorage,materialStorage)
             }
         }
+        if(poke != null){
+            fixChildren += poke
+        }
 
+        move = cityBlockMotion
 
 
         children = fixChildren

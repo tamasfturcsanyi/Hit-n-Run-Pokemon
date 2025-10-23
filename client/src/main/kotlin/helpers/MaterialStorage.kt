@@ -48,4 +48,25 @@ class MaterialStorage(val gl: WebGL2RenderingContext,val shaderStorage: ShaderSt
         this["ks"]?.set(Vec3(0.1f, .1f, 0.1f))
         this["shininess"]?.set(50f)
     } }
+
+
+    val pokeMaterial by lazy {
+        Material(texturedPhongProgram).apply {
+            this["colorTexture"]?.set(Texture2D(gl, "media/json/slowpoke/YadonDh.png"))
+            this["kd"]?.set(Vec3(0.3f, 0.3f, 0.3f))
+            this["ks"]?.set(Vec3(0.01f, .01f, 0.01f))
+            this["shininess"]?.set(100f)
+        }
+    }
+
+    val pokeEyeMaterial by lazy {
+        Material(texturedPhongProgram).apply {
+            this["colorTexture"]?.set(Texture2D(gl,"media/json/slowpoke/YadonEyeDh.png"))
+            this["kd"]?.set(Vec3(0.3f, 0.3f, 0.3f))
+            this["ks"]?.set(Vec3(0.01f, .01f, 0.01f))
+            this["shininess"]?.set(100f)
+        }
+    }
+
+
 }
