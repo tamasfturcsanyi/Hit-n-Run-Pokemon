@@ -8,7 +8,6 @@ import Program
 import Shader
 import Texture2D
 import WebGL2RenderingContext
-import helpers.GeometryMaker
 import org.khronos.webgl.WebGLRenderingContext
 import org.khronos.webgl.get
 import vision.gears.webglmath.Mat4

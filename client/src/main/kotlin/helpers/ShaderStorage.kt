@@ -4,7 +4,7 @@ import Shader
 import WebGL2RenderingContext
 import org.khronos.webgl.WebGLRenderingContext
 
-class ShaderMaker(val gl: WebGL2RenderingContext) {
+class ShaderStorage(val gl: WebGL2RenderingContext) {
     val vsQuad by lazy { Shader(gl, WebGLRenderingContext.VERTEX_SHADER, "quad-vs.glsl") }
     val fsBackground by lazy { Shader(gl, WebGLRenderingContext.FRAGMENT_SHADER, "background-fs.glsl") }
 

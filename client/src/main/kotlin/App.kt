@@ -1,3 +1,4 @@
+import helpers.ShaderStorage
 import kotlinx.browser.document
 import kotlinx.browser.window
 import org.w3c.dom.HTMLDivElement
@@ -10,11 +11,12 @@ import kotlin.random.Random
 
 class App(val canvas : HTMLCanvasElement, val overlay : HTMLDivElement) {
 
+  val gl = (canvas.getContext("webgl2", object{val antialias = false; val alpha = false}) ?: throw Error("Browser does not support WebGL2")) as WebGL2RenderingContext
+
   companion object{
     val random = Random(Date().getTime().toInt())
   }
 
-  val gl = (canvas.getContext("webgl2", object{val antialias = false; val alpha = false}) ?: throw Error("Browser does not support WebGL2")) as WebGL2RenderingContext
   init {
     gl.getExtension("EXT_color_buffer_float") ?: throw Error("Browser does not support extension EXT_color_buffer_float")
   }

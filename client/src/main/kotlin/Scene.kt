@@ -1,8 +1,9 @@
 import gameObjects.Car
 import gameObjects.CityBlock
 import gameObjects.Helicopter
-import helpers.GeometryMaker
-import helpers.ShaderMaker
+import helpers.GeometryStorage
+import helpers.MaterialStorage
+import helpers.ShaderStorage
 import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.HTMLDivElement
 import org.khronos.webgl.WebGLRenderingContext as GL
@@ -48,24 +49,26 @@ class Scene (
   val quadGeometry = TexturedQuadGeometry(gl)
   val flipQuadGeometry = FlipQuadGeometry(gl)
 
-  val shaderMaker = ShaderMaker(gl)
+  val shaderStorage = ShaderStorage(gl)
+  val materialStorage = MaterialStorage(gl,shaderStorage)
+  val geometryStorage = GeometryStorage(gl)
 
 
-  val postProcRollProgram = Program(gl,shaderMaker.vsQuad,shaderMaker.fsRoll)
+  val postProcRollProgram = Program(gl,shaderStorage.vsQuad,shaderStorage.fsRoll)
   val postProcRollMaterial = Material(postProcRollProgram)
   val postProcRollMesh = Mesh(postProcRollMaterial, flipQuadGeometry)
 
-  val horizontMinMaxProgram = Program(gl,shaderMaker.vsQuad,shaderMaker.fsHorizontMinMax)
+  val horizontMinMaxProgram = Program(gl,shaderStorage.vsQuad,shaderStorage.fsHorizontMinMax)
   val horizontMaterial = Material(horizontMinMaxProgram)
   val postProcHorizontMesh = Mesh(horizontMaterial,flipQuadGeometry)
 
-  val verticalMinMaxProgram = Program(gl,shaderMaker.vsQuad,shaderMaker.fsVerticMinMax)
+  val verticalMinMaxProgram = Program(gl,shaderStorage.vsQuad,shaderStorage.fsVerticMinMax)
   val verticMaterial = Material(verticalMinMaxProgram)
   val edgeMesh = Mesh(verticMaterial,flipQuadGeometry)
 
-  val showMesh = Mesh(Material(Program(gl, shaderMaker.vsQuad, shaderMaker.fsShow)), flipQuadGeometry)
+  val showMesh = Mesh(Material(Program(gl, shaderStorage.vsQuad, shaderStorage.fsShow)), flipQuadGeometry)
 
-  val backgroundProgram = Program(gl, shaderMaker.vsQuad, shaderMaker.fsBackground)
+  val backgroundProgram = Program(gl, shaderStorage.vsQuad, shaderStorage.fsBackground)
   val backgroundMaterial = Material(backgroundProgram)
   private val prefix = "media/skybox/clouds1/"
   val skyCubeTexture = TextureCube(gl,
@@ -78,7 +81,6 @@ class Scene (
   }
   val backgroundMesh = Mesh(backgroundMaterial, quadGeometry)
 
-  val geometryMaker = GeometryMaker(gl)
   private val jsonLoader = JsonLoader()
 
   val poke = jsonLoader.loadMeshes(gl,"media/json/slowpoke/Slowpoke.json",
@@ -87,7 +89,7 @@ class Scene (
   )
 
 
-  val phongProgram = Program(gl, shaderMaker.vsTransform,shaderMaker. fsPhong)
+  val phongProgram = Program(gl, shaderStorage.vsTransform,shaderStorage. fsPhong)
   val phongMaterial = Material(phongProgram).apply {
     this["kd"]?.set(Vec3(0.6f, 0.2f, 0.1f))
     this["ks"]?.set(Vec3(1f, 1f, 1f))
@@ -103,18 +105,18 @@ class Scene (
 
 
 
-  val texturedProgram = Program(gl,shaderMaker.vsTrafo,shaderMaker.fs2DTextured)
+  val texturedProgram = Program(gl,shaderStorage.vsTrafo,shaderStorage.fs2DTextured)
   val texturedMaterial = Material(texturedProgram).apply {
     this["colorTexture"]?.set(Texture2D(gl,"media/steeringWheel.png"))
   }
 
-  val envmappedProgram = Program(gl,shaderMaker. vsTransform, shaderMaker.fsEnvmapped)
+  val envmappedProgram = Program(gl,shaderStorage. vsTransform, shaderStorage.fsEnvmapped)
   val envmappedMaterial = Material(envmappedProgram).apply {
     this["kr"]?.set(Vec3(0.33f, 0.33f, 0.2f))
     this["environment"]?.set(framebufferCube.targets[0])
   }
 
-  val blurProgram = Program(gl,shaderMaker.vsQuad,shaderMaker.fsBlur)
+  val blurProgram = Program(gl,shaderStorage.vsQuad,shaderStorage.fsBlur)
   val blurMesh = Mesh(Material(blurProgram), flipQuadGeometry)
 
   val lightPos = Vec4(-1.0f, 1.0f, 0.5f, 0.0f)
@@ -143,7 +145,7 @@ class Scene (
   private fun makePokeMaterial():Material {
 
 
-    val texturedPhongProgram = Program(gl,shaderMaker.vsTransform,shaderMaker.fsTexturedPhong)
+    val texturedPhongProgram = Program(gl,shaderStorage.vsTransform,shaderStorage.fsTexturedPhong)
 
     val pokeMaterial = Material(texturedPhongProgram).apply {
       this["colorTexture"]?.set(Texture2D(gl,"media/json/slowpoke/YadonDh.png"))
@@ -156,7 +158,7 @@ class Scene (
   }
 
   private fun makePokeEyeMaterial():Material {
-    val texturedPhongProgram = Program(gl,shaderMaker.vsTransform,shaderMaker.fsTexturedPhong)
+    val texturedPhongProgram = Program(gl,shaderStorage.vsTransform,shaderStorage.fsTexturedPhong)
 
     val pokeMaterial = Material(texturedPhongProgram).apply {
       this["colorTexture"]?.set(Texture2D(gl,"media/json/slowpoke/YadonEyeDh.png"))
@@ -196,18 +198,18 @@ class Scene (
     gameObjects += helicopter
     //gameObjects += tree
     gameObjects.add(
-      GameObject(*geometryMaker.balloonGeometry.map { Mesh(phongMaterial2, it) }.toTypedArray()).apply {
+      GameObject(*geometryStorage.balloonGeometry.map { Mesh(phongMaterial2, it) }.toTypedArray()).apply {
         position.set(50f,100f,30f,1f)
       }
     )
 
 
-    gameObjects.add(GameObject(*geometryMaker.sphereGeometry.map { Mesh(envmappedMaterial, it) }.toTypedArray()).apply {
+    gameObjects.add(GameObject(*geometryStorage.sphereGeometry.map { Mesh(envmappedMaterial, it) }.toTypedArray()).apply {
       position.set(lightPos * 100f)
     })
     val radius = 27f
     for (i in 0 until 5) {
-      gameObjects += GameObject(*geometryMaker.pokemonGeometry.map { Mesh(phongMaterial, it) }.toTypedArray()).apply{
+      gameObjects += GameObject(*geometryStorage.pokemonGeometry.map { Mesh(phongMaterial, it) }.toTypedArray()).apply{
         val phi = i.toFloat() / 5f * PI.toFloat() * 2f
         yaw = i.toFloat()
         position.set(
@@ -281,16 +283,12 @@ class Scene (
   )
 
   private fun makeCity(size: Int): Array<GameObject> {
-    return Array<GameObject>(size * size) { i: Int ->
-      CityBlock(gl, geometryMaker, shaderMaker).apply {
+    return Array(size * size) { i: Int ->
+      CityBlock(gl, geometryStorage, shaderStorage, materialStorage).apply {
         val x = i % size
         val z = i / size
-        position.x = x * 400f
-        //position.x = x * 250f + 250f * random.nextInt(2)
-        position.z = z * 400f
-        //position.z = z * 250f + 250f * random.nextInt(2)
-        //position += Vec3.Companion.makeRandom(0f,1f)
-        //yaw = PI.toFloat()/2 * random.nextInt(4)
+        position.x = x * 400f - (size-1) * 200
+        position.z = z * 400f - (size-1) * 200
       }
     }
   }

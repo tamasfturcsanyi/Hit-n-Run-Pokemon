@@ -14,11 +14,11 @@ import vision.gears.webglmath.Vec2
 
 object ObjectMaker {
 
-    fun makeCityQuad(gl:WebGL2RenderingContext, shaderMaker: ShaderMaker): GameObject {
+    fun makeCityQuad(gl:WebGL2RenderingContext, shaderStorage: ShaderStorage): GameObject {
         val size = 200f
         val paneTexture2D = Texture2D(gl,"media/cross.png")
 
-        val paneProgram = Program(gl,shaderMaker.vsTransform,shaderMaker.fsTextured)
+        val paneProgram = Program(gl,shaderStorage.vsTransform,shaderStorage.fsTextured)
         val paneMaterial = Material(paneProgram).apply {
             this["colorTexture"]?.set( paneTexture2D )
         }
@@ -32,9 +32,9 @@ object ObjectMaker {
         return pane
     }
 
-    fun makeBuilding(gl: WebGL2RenderingContext, offset:Vec2 = Vec2(0f,0f)): GameObject {
+    fun makeBuilding(gl: WebGL2RenderingContext, materialStorage: MaterialStorage, offset:Vec2 = Vec2(0f,0f)): GameObject {
         val thisScale = 65f
-        return GameObject(*GeometryMaker(gl).buildingGeometry.map { Mesh(MaterialMaker.makeBuildingMaterial(gl),it) }.toTypedArray()).apply {
+        return GameObject(*GeometryStorage(gl).buildingGeometry.map { Mesh(materialStorage.buildingMaterial,it) }.toTypedArray()).apply {
             scale.set(thisScale,thisScale,thisScale)
             position.y = thisScale - 0.1f
             position.x = offset.x
@@ -43,8 +43,8 @@ object ObjectMaker {
         }
     }
 
-    fun makeTree(gl: WebGL2RenderingContext, geometryMaker: GeometryMaker,offset:Vec2 = Vec2(0f,0f) ): GameObject {
-        return GameObject(*geometryMaker.treeGeometry.map { Mesh(MaterialMaker.makeTreeMaterial(gl), it) }.toTypedArray()).apply {
+    fun makeTree(gl: WebGL2RenderingContext, geometryStorage: GeometryStorage, materialStorage: MaterialStorage, offset:Vec2 = Vec2(0f,0f) ): GameObject {
+        return GameObject(*geometryStorage.treeGeometry.map { Mesh(materialStorage.treeMaterial, it) }.toTypedArray()).apply {
             position.y = 3f
             position.x = offset.x
             position.z = offset.y
@@ -52,11 +52,9 @@ object ObjectMaker {
         }
     }
 
-    fun makeInfinitePane(gl: WebGL2RenderingContext): GameObject {
-        val shaderMaker = ShaderMaker(gl)
-
+    fun makeInfinitePane(gl: WebGL2RenderingContext, shaderStorage: ShaderStorage): GameObject {
         val paneTexture2D = Texture2D(gl,"media/square_city_road.jpg")
-        val paneProgram = Program(gl,shaderMaker.vsPane,shaderMaker.fsTextured)
+        val paneProgram = Program(gl,shaderStorage.vsPane,shaderStorage.fsTextured)
         val paneMaterial = Material(paneProgram).apply {
             this["colorTexture"]?.set( paneTexture2D )
         }

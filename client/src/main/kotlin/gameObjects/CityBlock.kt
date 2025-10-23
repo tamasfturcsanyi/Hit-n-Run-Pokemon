@@ -1,19 +1,20 @@
 package gameObjects
 
+import App
 import GameObject
 import WebGL2RenderingContext
-import helpers.GeometryMaker
+import helpers.GeometryStorage
+import helpers.MaterialStorage
 import helpers.ObjectMaker
-import helpers.ShaderMaker
+import helpers.ShaderStorage
 import vision.gears.webglmath.UniformProvider
 import vision.gears.webglmath.Vec2
-import kotlin.random.Random
 
-const val TREE_CHANCE = 0.3f
+const val TREE_CHANCE = 0.1f
 
-class CityBlock(val gl: WebGL2RenderingContext, geometryMaker: GeometryMaker, shaderMaker: ShaderMaker) : GameObject() {
+class CityBlock(val gl: WebGL2RenderingContext, geometryStorage: GeometryStorage, shaderStorage: ShaderStorage, materialStorage: MaterialStorage) : GameObject() {
 
-    val children :Array<GameObject>
+    val children :List<GameObject>
 
     init {
         val v1 = Vec2(-135f,-135f)
@@ -21,15 +22,24 @@ class CityBlock(val gl: WebGL2RenderingContext, geometryMaker: GeometryMaker, sh
         val v3 = Vec2(-135f,135f)
         val v4 = Vec2(135f,135f)
 
-        children = arrayOf(
-            ObjectMaker.makeCityQuad(gl, shaderMaker),
-            if(App.random.nextFloat() > TREE_CHANCE) ObjectMaker.makeBuilding(gl,v1) else ObjectMaker.makeTree(gl,geometryMaker, v1),
-            if(App.random.nextFloat() > TREE_CHANCE) ObjectMaker.makeBuilding(gl,v2) else ObjectMaker.makeTree(gl,geometryMaker, v2),
-            if(App.random.nextFloat() > TREE_CHANCE) ObjectMaker.makeBuilding(gl,v3) else ObjectMaker.makeTree(gl,geometryMaker, v3),
-            if(App.random.nextFloat() > TREE_CHANCE) ObjectMaker.makeBuilding(gl,v4) else ObjectMaker.makeTree(gl,geometryMaker, v4),
+        val fixChildren = mutableListOf(
+            ObjectMaker.makeCityQuad(gl, shaderStorage),
+            if(App.random.nextFloat() > TREE_CHANCE) ObjectMaker.makeBuilding(gl,materialStorage ,v1) else ObjectMaker.makeTree(gl,geometryStorage,materialStorage, v1),
+            if(App.random.nextFloat() > TREE_CHANCE) ObjectMaker.makeBuilding(gl,materialStorage,v2) else ObjectMaker.makeTree(gl,geometryStorage,materialStorage, v2),
+            if(App.random.nextFloat() > TREE_CHANCE) ObjectMaker.makeBuilding(gl,materialStorage,v3) else ObjectMaker.makeTree(gl,geometryStorage,materialStorage, v3),
+            if(App.random.nextFloat() > TREE_CHANCE) ObjectMaker.makeBuilding(gl,materialStorage,v4) else ObjectMaker.makeTree(gl,geometryStorage,materialStorage, v4),
         )
+        val place = Vec2(135f,0f)
+        for(i in 0 until 4){
+            place.set(place.y,-place.x)
+            if(App.random.nextInt(10) == 0){
+                fixChildren += ObjectMaker.makeBuilding(gl,materialStorage,place)
+            }
+        }
 
 
+
+        children = fixChildren
         children.forEach { it.parent = this }
     }
 

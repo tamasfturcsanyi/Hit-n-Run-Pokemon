@@ -3,7 +3,7 @@ package helpers
 import JsonLoader
 import WebGL2RenderingContext
 
-class GeometryMaker(val gl: WebGL2RenderingContext) {
+class GeometryStorage(val gl: WebGL2RenderingContext) {
     private val jsonLoader = JsonLoader()
     val treeGeometry by lazy { jsonLoader.loadGeometries(gl, "media/json/tree.json") }
     val pokemonGeometry by lazy { jsonLoader.loadGeometries(gl, "media/json/slowpoke/Slowpoke.json") }
