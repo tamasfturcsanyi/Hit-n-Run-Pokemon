@@ -3,7 +3,6 @@ package gameObjects
 import App
 import GameObject
 import WebGL2RenderingContext
-import collisionBodies.CollisionBody
 import collisionBodies.CollisionSphere
 import collisionBodies.HasCollisionBody
 import gameObjects.Building.Companion.thisScale
@@ -29,13 +28,13 @@ class CityBlock(val gl: WebGL2RenderingContext,val geometryStorage: GeometryStor
 
         val fixChildren = mutableListOf(
             ObjectMaker.makeCityQuad(gl, shaderStorage),
-            //if(App.random.nextFloat() > TREE_CHANCE || border) Building(v1,geometryStorage,materialStorage) else Tree(v1,geometryStorage,materialStorage),
-            //if(App.random.nextFloat() > TREE_CHANCE|| border) Building(v2,geometryStorage,materialStorage) else Tree(v2,geometryStorage,materialStorage),
-            //if(App.random.nextFloat() > TREE_CHANCE|| border) Building(v3,geometryStorage,materialStorage) else Tree(v3,geometryStorage,materialStorage),
-            //if(App.random.nextFloat() > TREE_CHANCE|| border) Building(v4,geometryStorage,materialStorage) else Tree(v4,geometryStorage,materialStorage),
+            if(App.random.nextFloat() > TREE_CHANCE || border) Building(v1,geometryStorage,materialStorage) else Tree(v1,geometryStorage,materialStorage),
+            if(App.random.nextFloat() > TREE_CHANCE|| border) Building(v2,geometryStorage,materialStorage) else Tree(v2,geometryStorage,materialStorage),
+            if(App.random.nextFloat() > TREE_CHANCE|| border) Building(v3,geometryStorage,materialStorage) else Tree(v3,geometryStorage,materialStorage),
+            if(App.random.nextFloat() > TREE_CHANCE|| border) Building(v4,geometryStorage,materialStorage) else Tree(v4,geometryStorage,materialStorage),
         )
         val place = Vec3(135f,0f,0f)
-        for(i in 0 until 1){
+        for(i in 0 until 4){
             place.set(place.z,0f,-place.x)
             if(App.random.nextInt(10) == 0 || border){
                 fixChildren += Building(place,geometryStorage,materialStorage)
@@ -57,7 +56,7 @@ class CityBlock(val gl: WebGL2RenderingContext,val geometryStorage: GeometryStor
         children.forEach { it.draw(*uniformProviders) }
     }
 
-    override fun getBodies(): List<CollisionBody> {
+    override fun getBodies(): List<CollisionSphere> {
         return children.filterIsInstance<HasCollisionBody>().map { it.getBodies() }.flatten()
     }
 

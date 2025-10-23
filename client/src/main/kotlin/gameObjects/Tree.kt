@@ -2,11 +2,11 @@ package gameObjects
 
 import GameObject
 import Mesh
-import collisionBodies.CollisionBody
 import collisionBodies.CollisionSphere
 import collisionBodies.HasCollisionBody
 import helpers.GeometryStorage
 import helpers.MaterialStorage
+import vision.gears.webglmath.Mat4
 import vision.gears.webglmath.UniformProvider
 import vision.gears.webglmath.Vec3
 import kotlin.math.PI
@@ -27,7 +27,7 @@ class Tree(position:Vec3,geometryStorage: GeometryStorage,materialStorage: Mater
         yaw = PI.toFloat()/2 *  App.random.nextInt(4)
     }
 
-    override fun getBodies(): List<CollisionBody> {
+    override fun getBodies(): List<CollisionSphere> {
         return listOf(collisionSphere)
     }
 

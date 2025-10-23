@@ -10,7 +10,6 @@ import org.khronos.webgl.WebGLRenderingContext as GL
 import vision.gears.webglmath.*
 import kotlin.js.Date
 import kotlin.math.*
-import kotlin.random.Random
 
 
 enum class RenderModes{
@@ -41,7 +40,7 @@ class Scene (
   private lateinit var postProcFramebuffer: Framebuffer
   private lateinit var horizontalMinMaxFramebuffer: Framebuffer
 
-  lateinit var framebuffers: Array<Framebuffer>
+  private lateinit var framebuffers: Array<Framebuffer>
 
   val framebufferCube = FramebufferCube(gl,1,512)
   var frameCount = 0
@@ -107,24 +106,6 @@ class Scene (
   val blurMesh = Mesh(Material(blurProgram), flipQuadGeometry)
 
   val lightPos = Vec4(-1.0f, 1.0f, 0.5f, 0.0f)
-
-
-  fun makeSpin(gameObject: GameObject): GameObject.Motion {
-    return object : GameObject.Motion(gameObject) {
-      override fun invoke(
-        dt: Float,
-        t: Float,
-        keysPressed: Set<String>,
-        interactors: ArrayList<GameObject>,
-        spawn: ArrayList<GameObject>
-      ): Boolean {
-        gameObject.pitch += dt * 5f
-        gameObject.pitch += dt * 5f
-        return true
-      }
-  }
-  }
-
 
   private fun makePokeMaterial():Material {
 
@@ -200,7 +181,7 @@ class Scene (
     }
   }
 
-  private var city = makeCity(1)
+  private var city = makeCity(9)
 
   init {
     gameObjects += car
@@ -245,52 +226,6 @@ class Scene (
   var focalDistance = 15f
 
 
-  /*
-  *      PI/2
-  *        |
-  *  PI -------0
-  *        |
-  *     -PI/2
-  * */
-
-  val cubeCameras = arrayOf(
-    PerspectiveCamera().apply{
-      fov = PI.toFloat()/2f
-      yaw = -PI.toFloat()/2f
-      roll = PI.toFloat()
-      update()
-    }, // +X
-    PerspectiveCamera().apply {
-      fov = PI.toFloat() / 2f
-      yaw = PI.toFloat() / 2f
-      roll = PI.toFloat()
-      update()
-    }, // -X
-    PerspectiveCamera().apply{
-      fov = PI.toFloat() / 2f
-      pitch = PI.toFloat() / 2f
-      roll = 0f
-      update()
-    }, // +Y
-    PerspectiveCamera().apply{
-      fov = PI.toFloat() / 2f
-      pitch = - PI.toFloat() / 2f
-      roll = 0f
-      update()
-    }, // -Y
-    PerspectiveCamera().apply{
-      fov = PI.toFloat()/2f
-      yaw = PI.toFloat()
-      roll = PI.toFloat()
-      update()
-    }, // +Z
-    PerspectiveCamera().apply{      // -Z
-      fov = PI.toFloat()/2f
-      yaw = 0f
-      roll = PI.toFloat()
-      update()
-    }
-  )
 
   val timeAtFirstFrame = Date().getTime()
   var timeAtLastFrame =  timeAtFirstFrame
@@ -490,20 +425,6 @@ class Scene (
     confusedCamera.position += camera.up * App.random.nextFloat()
     confusedCamera.lookAt(
       camera.position + camera.ahead * focalDistance)
-  }
-
-
-  fun drawReflectiveMaterial(gl: WebGL2RenderingContext, reflectiveObject: GameObject) {
-    for(i in 0 until 6){
-      cubeCameras[i].position.set(
-        reflectiveObject.position
-      ) //közepe jobb lenne
-      cubeCameras[i].update()
-      framebufferCube.bind(gl, i)
-      gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
-      backgroundMesh.draw(cubeCameras[i])
-      gameObjects.filter { g -> g != reflectiveObject }.forEach{ it.draw(cubeCameras[i], *lights) }
-    }
   }
 
   fun normal(gl: WebGL2RenderingContext, currentFramebuffer: IFrameBuffer = defaultFramebuffer, currentCamera: PerspectiveCamera = camera){

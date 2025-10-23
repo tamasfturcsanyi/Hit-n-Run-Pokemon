@@ -2,7 +2,6 @@ package gameObjects
 
 import GameObject
 import Mesh
-import collisionBodies.CollisionBody
 import collisionBodies.CollisionSphere
 import collisionBodies.HasCollisionBody
 import helpers.GeometryStorage
@@ -46,7 +45,7 @@ class Building(position: Vec3,val geometryStorage: GeometryStorage,val materialS
         this.collisionSpheres = makeCollisionSpheres(3)
     }
 
-    override fun getBodies(): List<CollisionBody> {
+    override fun getBodies(): List<CollisionSphere> {
         return collisionSpheres
     }
 

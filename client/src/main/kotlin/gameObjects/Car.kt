@@ -3,7 +3,6 @@ package gameObjects
 import GameObject
 import Material
 import Mesh
-import collisionBodies.CollisionBody
 import collisionBodies.CollisionSphere
 import collisionBodies.HasCollisionBody
 import helpers.GeometryStorage
@@ -133,11 +132,11 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
     }
 
     private fun collide(interactors: ArrayList<GameObject>){
-        interactors.filterIsInstance<HasCollisionBody>().filter { h -> h != this }.forEach {
+        interactors.filter { (it.getPosition() - this.position).length() < 200f }.filterIsInstance<HasCollisionBody>().filter { h -> h != this }.forEach {
             for (body in it.getBodies()){
                 for (ourBody in collisionBodies){
                     if (ourBody.isCollision(body)){
-                        velocity *= -1.5f
+                        velocity *= -1.2f
                         return
                     }
                 }
@@ -197,7 +196,7 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
         collisionBodies.forEach { it.update() }
     }
 
-    override fun getBodies(): List<CollisionBody> {
+    override fun getBodies(): List<CollisionSphere> {
         return collisionBodies
     }
 }

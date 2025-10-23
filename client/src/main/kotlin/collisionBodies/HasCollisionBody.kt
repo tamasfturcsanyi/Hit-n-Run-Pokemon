@@ -1,5 +1,7 @@
 package collisionBodies
 
+import vision.gears.webglmath.Vec3
+
 interface HasCollisionBody {
-    fun getBodies():List<CollisionBody>
+    fun getBodies():List<CollisionSphere>
 }

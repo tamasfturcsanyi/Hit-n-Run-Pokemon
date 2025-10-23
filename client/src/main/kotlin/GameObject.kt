@@ -47,4 +47,7 @@ open class GameObject(vararg meshes : Mesh) : UniformProvider("gameObject") {
   }
   var move = Motion(this)
 
+  fun getPosition(): Vec3 {
+    return (position.xyz1 * (parent?.modelMatrix ?: Mat4())).xyz
+  }
 }

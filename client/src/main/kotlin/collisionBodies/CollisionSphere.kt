@@ -8,7 +8,7 @@ import vision.gears.webglmath.UniformProvider
 import vision.gears.webglmath.Vec3
 
 class CollisionSphere(parent:GameObject,geometryStorage: GeometryStorage,materialStorage: MaterialStorage,val radius:Float, val offset:Vec3 = Vec3.zeros.clone())
-    :CollisionBody, GameObject(*geometryStorage.sphereGeometry.map { Mesh(materialStorage.phongMaterial, it) }.toTypedArray())
+    :GameObject()
 {
     private var ct = 0f
     var visible = false
@@ -19,33 +19,8 @@ class CollisionSphere(parent:GameObject,geometryStorage: GeometryStorage,materia
         this.parent = parent
     }
 
-    fun getPosition() = (position.xyz1 * parent!!.modelMatrix).xyz
-
-    override fun collision(otherBody: CollisionBody): Vec3? {
-        if(otherBody !is CollisionSphere){
-            return null
-        }
-
-        val diff = getPosition() - otherBody.getPosition()
-        val dist = diff.length()
-        if (dist < 0.01f){
-            return null
-        }
-
-        if(dist > radius + otherBody.radius){
-            return null
-        }
-
-        val force=(diff.normalize())
-
-        val forceLength = radius + otherBody.radius - dist
-
-        println(forceLength)
-        return force * 100f / forceLength
-    }
-
-    override fun isCollision(otherBody: CollisionBody): Boolean {
-        if(otherBody !is CollisionSphere || ct < 0.1f){
+    fun isCollision(otherBody: CollisionSphere): Boolean {
+        if( ct < 0.1f){
             return false
         }
 
@@ -66,11 +41,5 @@ class CollisionSphere(parent:GameObject,geometryStorage: GeometryStorage,materia
 
     fun tick(dt:Float){
         ct += dt
-    }
-
-    override fun draw(vararg uniformProviders: UniformProvider) {
-        if(visible){
-            super.draw(*uniformProviders)
-        }
     }
 }
