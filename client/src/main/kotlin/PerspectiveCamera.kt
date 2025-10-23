@@ -66,7 +66,8 @@ class PerspectiveCamera() : UniformProvider("camera") {
     update()
   } 
 
-  fun move(dt : Float, keysPressed : Set<String>) { 
+  fun move(dt : Float, keysPressed : Set<String>) {
+    val acctualSpeed = speed * if("SHIFT" in keysPressed) 10f else 1f
     if(isDragging) { 
       yaw -= mouseDelta.x * 0.002f
       pitch -= mouseDelta.y * 0.002f 
@@ -79,22 +80,22 @@ class PerspectiveCamera() : UniformProvider("camera") {
       mouseDelta.set()
     }
     if("W" in keysPressed) { 
-      position += ahead * (speed * dt) 
+      position += ahead * (acctualSpeed * dt)
     } 
     if("S" in keysPressed) { 
-      position -= ahead * (speed * dt)
+      position -= ahead * (acctualSpeed * dt)
     } 
     if("D" in keysPressed) { 
-      position += right * (speed * dt) 
+      position += right * (acctualSpeed * dt)
     } 
     if("A" in keysPressed) { 
-      position -= right * (speed * dt) 
+      position -= right * (acctualSpeed * dt)
     } 
     if("E" in keysPressed) { 
-      position += up * (speed * dt) 
+      position += up * (acctualSpeed * dt)
     } 
     if("Q" in keysPressed) { 
-      position -= up * (speed * dt) 
+      position -= up * (acctualSpeed * dt)
     } 
 
     update()

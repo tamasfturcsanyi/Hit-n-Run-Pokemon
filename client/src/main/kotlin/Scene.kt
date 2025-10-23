@@ -284,9 +284,9 @@ class Scene (
 
   private fun makeCity(size: Int): Array<GameObject> {
     return Array(size * size) { i: Int ->
-      CityBlock(gl, geometryStorage, shaderStorage, materialStorage).apply {
-        val x = i % size
-        val z = i / size
+      val x = i % size
+      val z = i / size
+      CityBlock(gl, geometryStorage, shaderStorage, materialStorage, (x == 0 || x == size-1) || (z == 0 || z == size-1)).apply {
         position.x = x * 400f - (size-1) * 200
         position.z = z * 400f - (size-1) * 200
       }
@@ -518,6 +518,10 @@ class Scene (
         currentCameraMode = mode
       }
     }
+    if("W" in keysPressed){
+      currentCameraMode = CameraModes.Free
+    }
+
     overlay.innerHTML = """<font color="red", size="16">Shader${currentMode.ordinal + 1}: ${currentMode.name}
                            Camera${currentCameraMode.ordinal + 6}: ${currentCameraMode.name}  </font>""".trimMargin()
 
