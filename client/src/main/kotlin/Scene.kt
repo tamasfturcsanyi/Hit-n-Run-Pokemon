@@ -1,6 +1,8 @@
 import gameObjects.Car
 import gameObjects.Helicopter
 import helpers.GeometryMaker
+import helpers.MaterialMaker
+import helpers.ObjectMaker
 import helpers.ShaderMaker
 import org.khronos.webgl.WebGLRenderingContext
 import org.w3c.dom.HTMLCanvasElement
@@ -137,35 +139,6 @@ class Scene (
   }
   }
 
-  private fun makeTreeMaterial(): Material {
-
-    val fsTexturedPhong = Shader(gl, WebGLRenderingContext.FRAGMENT_SHADER, "textured_phong-fs.glsl")
-    val vsTransform = Shader(gl, WebGLRenderingContext.VERTEX_SHADER, "transform-vs.glsl")
-    val texturedPhongProgram = Program(gl,vsTransform,fsTexturedPhong)
-
-    val treeMaterial = Material(texturedPhongProgram).apply {
-      this["colorTexture"]?.set(Texture2D(gl,"media/json/tree.png"))
-      this["kd"]?.set(Vec3(0.3f, 0.3f, 0.3f))
-      this["ks"]?.set(Vec3(0.01f, .01f, 0.01f))
-      this["shininess"]?.set(100f)
-    }
-
-    return treeMaterial
-  }
-
-  private fun makeBuildingMaterial(): Material {
-
-    val texturedPhongProgram = Program(gl,shaderMaker.vsTransform,shaderMaker.fsTexturedPhong)
-
-    val buildingMaterial = Material(texturedPhongProgram).apply {
-      this["colorTexture"]?.set(Texture2D(gl,"media/building.jpeg"))
-      this["kd"]?.set(Vec3(0.3f, 0.3f, 0.3f))
-      this["ks"]?.set(Vec3(0.01f, .01f, 0.01f))
-      this["shininess"]?.set(100f)
-    }
-
-    return buildingMaterial
-  }
 
   private fun makePokeMaterial():Material {
 
@@ -198,26 +171,11 @@ class Scene (
   val gameObjects = ArrayList<GameObject>()
   private val car = makeCar()
   private val helicopter = Helicopter(car)
-  private val smoothTree = GameObject(*geometryMaker.treeGeometry.map { Mesh(makeTreeMaterial(), it) }.toTypedArray())
-  init {
-      smoothTree.position.y = 3f
-  }
+  private val smoothTree = ObjectMaker.makeTree(gl,geometryMaker)
   private val blue = GameObject(*poke)
   private val steeringWheel = GameObject(Mesh(texturedMaterial, TexturedQuadGeometry(gl)))
-  private val buildings = makeBuildings(10)
+  private val buildings = ObjectMaker.makeBuilding(gl)
 
-  private fun makeBuilding(i:Int): GameObject {
-    return GameObject(*geometryMaker.buildingGeometry.map { Mesh(makeBuildingMaterial(), it) }.toTypedArray()).apply {
-      scale.set(80f,80f,80f)
-      position.y = 79f
-      position.x = i * 200f
-    }
-  }
-
-  private fun makeBuildings(count:Int): Array<GameObject> {
-    val buildings = Array<GameObject>(count, ::makeBuilding)
-    return buildings
-  }
 
   init {
     steeringWheel.scale.set(0.5f,0.5f,0.5f)
@@ -326,40 +284,10 @@ class Scene (
     }
   )
 
-  private fun makeInfinitePane(): GameObject {
-    val vsPane = Shader(gl, GL.VERTEX_SHADER, "pane-vs.glsl")
-    val paneTexture2D = Texture2D(gl,"media/square_city_road.jpg")
-    val paneProgram = Program(gl,vsPane,shaderMaker.fsTextured)
-    val paneMaterial = Material(paneProgram).apply {
-      this["colorTexture"]?.set( paneTexture2D )
-    }
-    val paneGeometry = InfinitePane(gl)
-    val paneMesh = Mesh(paneMaterial,paneGeometry )
 
-    return GameObject(paneMesh)
-  }
-
-  private fun makeQuad(size:Float): GameObject {
-    val paneTexture2D = Texture2D(gl,"media/square_city_road.jpg")
-
-    val paneProgram = Program(gl,shaderMaker.vsTransform,shaderMaker.fsTextured)
-    val paneMaterial = Material(paneProgram).apply {
-      this["colorTexture"]?.set( paneTexture2D )
-    }
-    //val infinitePane = InfinitePane(gl)
-    val paneGeometry = TexturedQuadGeometry(gl)
-    val paneMesh = Mesh(paneMaterial,paneGeometry )
-
-    val pane = GameObject(paneMesh)
-      pane.pitch += PI.toFloat()/2
-      pane.position.y = size/2f
-      pane.scale.set(size,size,size)
-    return pane
-  }
 
   init {
-    gameObjects.add(makeQuad(250f))
-    //gameObjects.add(makeInfinitePane())
+    gameObjects.add(ObjectMaker.makeCityQuad(gl, shaderMaker))
   }
 
   val timeAtFirstFrame = Date().getTime()

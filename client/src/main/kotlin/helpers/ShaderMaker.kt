@@ -27,4 +27,6 @@ class ShaderMaker(val gl: WebGL2RenderingContext) {
     val fsBlur by lazy { Shader(gl, WebGLRenderingContext.FRAGMENT_SHADER,"blur-fs.glsl") }
 
     val fsTexturedPhong by lazy { Shader(gl, WebGLRenderingContext.FRAGMENT_SHADER, "textured_phong-fs.glsl") }
+
+    val vsPane by lazy { Shader(gl, WebGLRenderingContext.VERTEX_SHADER, "pane-vs.glsl") }
 }
