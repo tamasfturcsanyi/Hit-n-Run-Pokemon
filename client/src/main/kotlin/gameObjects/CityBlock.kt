@@ -3,6 +3,8 @@ package gameObjects
 import App
 import GameObject
 import WebGL2RenderingContext
+import collisionBodies.CollisionBody
+import collisionBodies.HasCollisionBody
 import helpers.GeometryStorage
 import helpers.MaterialStorage
 import helpers.ObjectMaker
@@ -12,7 +14,7 @@ import vision.gears.webglmath.Vec2
 
 const val TREE_CHANCE = 0.2f
 
-class CityBlock(val gl: WebGL2RenderingContext, geometryStorage: GeometryStorage, shaderStorage: ShaderStorage, materialStorage: MaterialStorage, border:Boolean = false) : GameObject() {
+class CityBlock(val gl: WebGL2RenderingContext, geometryStorage: GeometryStorage, shaderStorage: ShaderStorage, materialStorage: MaterialStorage, border:Boolean = false) : GameObject(),HasCollisionBody {
 
     val children :List<GameObject>
 
@@ -24,10 +26,10 @@ class CityBlock(val gl: WebGL2RenderingContext, geometryStorage: GeometryStorage
 
         val fixChildren = mutableListOf(
             ObjectMaker.makeCityQuad(gl, shaderStorage),
-            if(App.random.nextFloat() > TREE_CHANCE || border) ObjectMaker.makeBuilding(gl,materialStorage ,v1) else ObjectMaker.makeTree(gl,geometryStorage,materialStorage, v1),
-            if(App.random.nextFloat() > TREE_CHANCE|| border) ObjectMaker.makeBuilding(gl,materialStorage,v2) else ObjectMaker.makeTree(gl,geometryStorage,materialStorage, v2),
-            if(App.random.nextFloat() > TREE_CHANCE|| border) ObjectMaker.makeBuilding(gl,materialStorage,v3) else ObjectMaker.makeTree(gl,geometryStorage,materialStorage, v3),
-            if(App.random.nextFloat() > TREE_CHANCE|| border) ObjectMaker.makeBuilding(gl,materialStorage,v4) else ObjectMaker.makeTree(gl,geometryStorage,materialStorage, v4),
+            if(App.random.nextFloat() > TREE_CHANCE || border) ObjectMaker.makeBuilding(gl,materialStorage ,v1) else ObjectMaker.makeTree(geometryStorage,materialStorage, v1),
+            if(App.random.nextFloat() > TREE_CHANCE|| border) ObjectMaker.makeBuilding(gl,materialStorage,v2) else ObjectMaker.makeTree(geometryStorage,materialStorage, v2),
+            if(App.random.nextFloat() > TREE_CHANCE|| border) ObjectMaker.makeBuilding(gl,materialStorage,v3) else ObjectMaker.makeTree(geometryStorage,materialStorage, v3),
+            if(App.random.nextFloat() > TREE_CHANCE|| border) ObjectMaker.makeBuilding(gl,materialStorage,v4) else ObjectMaker.makeTree(geometryStorage,materialStorage, v4),
         )
         val place = Vec2(135f,0f)
         for(i in 0 until 4){
@@ -50,5 +52,9 @@ class CityBlock(val gl: WebGL2RenderingContext, geometryStorage: GeometryStorage
 
     override fun draw(vararg uniformProviders: UniformProvider) {
         children.forEach { it.draw(*uniformProviders) }
+    }
+
+    override fun getBodies(): List<CollisionBody> {
+        return children.filterIsInstance<HasCollisionBody>().map { it.getBodies() }.flatten()
     }
 }

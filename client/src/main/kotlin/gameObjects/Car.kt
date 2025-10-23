@@ -3,7 +3,6 @@ package gameObjects
 import GameObject
 import Material
 import Mesh
-import PhysicsBody
 import collisionBodies.CollisionBody
 import collisionBodies.CollisionSphere
 import collisionBodies.HasCollisionBody
@@ -26,6 +25,8 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
         const val wheelOffsetY = -3f
         const val wheelOffsetZFront = 14f
         const val wheelOffsetZBack = -11f
+
+        var showCollisionBodies = true
     }
 
     val material:Material = materialStorage.carMaterial
@@ -34,23 +35,31 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
     private val wheelGeometry = geometryStorage.wheelGeometry
     private val sphereGeometry = geometryStorage.sphereGeometry
 
+    val frontCollisionBody = 14f
+    val backCollisionBody = -13f
 
-    private val collisionBody = CollisionSphere(position, 10f)
-    private val collisionSphere = GameObject(*sphereGeometry.map { Mesh(materialStorage.phongMaterial, it) }.toTypedArray()).apply {
-        this.scale.set(collisionBody.radius,collisionBody.radius,collisionBody.radius)
-        this.parent = this@Car
-    }
+    private val collisionBodies = listOf(
+        CollisionSphere(position, 8f,Vec3(0f,0f,backCollisionBody)),
+        CollisionSphere(position, 8f,  Vec3(0f,0f,frontCollisionBody)),
+        CollisionSphere(position, 8f,  Vec3(0f,0f,0f))
+        )
+    private val displaySpheres = listOf(
+        GameObject(*sphereGeometry.map { Mesh(materialStorage.phongMaterial, it) }.toTypedArray()).apply {
+            this.scale.set(collisionBodies[0].radius,collisionBodies[0].radius,collisionBodies[0].radius)
+            this.parent = this@Car
+            this.position.set(Vec3(0f,0f,backCollisionBody))
+        } ,
+        GameObject(*sphereGeometry.map { Mesh(materialStorage.phongMaterial, it) }.toTypedArray()).apply {
+            this.scale.set(collisionBodies[1].radius,collisionBodies[1].radius,collisionBodies[1].radius)
+            this.position.set(Vec3(0f,0f,frontCollisionBody))
+            this.parent = this@Car
+        }
+    )
 
     init {
         position.y = 6f
     }
 
-
-    private val collisionSphere2 = GameObject(*sphereGeometry.map { Mesh(materialStorage.phongMaterial2, it) }.toTypedArray()).apply {
-        this.position.z = 10f
-        this.scale.set(0.1f,0.1f,0.1f)
-        this.parent = this@Car
-    }
 
     private val wheels:List<GameObject> = arrayListOf(
         GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
@@ -134,15 +143,15 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
     }
 
     private fun collide(interactors: ArrayList<GameObject>, dt: Float){
-        val force = Vec3.zeros.clone()
         interactors.filterIsInstance<HasCollisionBody>().filter { h -> h != this }.forEach {
             for (body in it.getBodies()){
-                val col = collisionBody.collision(body) ?: continue
-                force += col
+                for (ourBody in collisionBodies){
+                    if (ourBody.isCollision(body)){
+                        velocity *= -1.5f
+                        return
+                    }
+                }
             }
-        }
-        if(force.length() > 0.1f){
-            velocity *= -1.5f
         }
     }
 
@@ -180,8 +189,7 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
     override fun draw(vararg uniformProviders: UniformProvider) {
         body.draw(*uniformProviders)
         wheels.forEach { it.draw(*uniformProviders) }
-        collisionSphere.draw(*uniformProviders)
-        collisionSphere2.draw(*uniformProviders)
+        displaySpheres.forEach { it.draw(*uniformProviders)}
         if(wheelsTurned){
             orbs.forEach { it.draw(*uniformProviders) }
             rotationPointWheel.draw(*uniformProviders)
@@ -189,17 +197,17 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
     }
 
     override fun update() {
-        collisionBody.position.set(position)
         super.update()
         body.update()
         wheels.forEach { it.update() }
         rotationPointWheel.update()
         orbs.forEach { it.update() }
-        collisionSphere.update()
-        collisionSphere2.update()
+        if(showCollisionBodies){
+            displaySpheres.forEach { it.update() }
+        }
     }
 
     override fun getBodies(): List<CollisionBody> {
-        return listOf(collisionBody)
+        return collisionBodies
     }
 }

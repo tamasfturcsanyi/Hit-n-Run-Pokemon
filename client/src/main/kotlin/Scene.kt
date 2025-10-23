@@ -159,9 +159,16 @@ class Scene (
   private val car = Car(geometryStorage, materialStorage).apply {
     move = autoMotion
   }
-  private val otherCar = Car(geometryStorage, materialStorage).apply {
-    this.position.z = 120f
-  }
+  private val otherCars = listOf(
+    Car(geometryStorage, materialStorage).apply {
+      this.position.z = 120f
+      this.position.x = 60f
+    },
+    Car(geometryStorage, materialStorage).apply {
+      this.position.x = 60f
+      this.position.z = 300f
+    },
+  )
   private val helicopter = Helicopter(car)
   private val blue = GameObject(*poke)
   private val steeringWheel = GameObject(Mesh(texturedMaterial, TexturedQuadGeometry(gl)))
@@ -183,11 +190,13 @@ class Scene (
     steeringWheel.position.y = y
   }
 
+  private var city = makeCity(9)
+
   init {
     gameObjects += car
-    gameObjects += otherCar
+    gameObjects += otherCars
     gameObjects += helicopter
-    //gameObjects += tree
+    gameObjects += city
     gameObjects.add(
       GameObject(*geometryStorage.balloonGeometry.map { Mesh(materialStorage.phongMaterial2, it) }.toTypedArray()).apply {
         position.set(50f,100f,30f,1f)
@@ -282,10 +291,6 @@ class Scene (
         position.z = z * 400f - (size-1) * 200
       }
     }
-  }
-
-  private var city = makeCity(9).apply {
-    forEach { it.update() }
   }
 
   val timeAtFirstFrame = Date().getTime()
@@ -396,8 +401,9 @@ class Scene (
 
     val spawn = ArrayList<GameObject>()
     val killList = ArrayList<GameObject>()
+
     gameObjects.forEach {
-      if(!it.move(dt, t, keysPressed, gameObjects, spawn)){
+      if(!it.move(dt, t, keysPressed, gameObjects , spawn)){
         killList.add(it)
       }
     }
@@ -505,7 +511,6 @@ class Scene (
 
     backgroundMesh.draw(currentCamera)
     gameObjects.forEach { it.draw( currentCamera, *lights ) }
-    city.forEach { it.draw(currentCamera, *lights) }
 
     steeringWheel.draw(hudCamera)
   }

@@ -9,7 +9,9 @@ import Mesh
 import TexturedQuadGeometry
 import GameObject
 import InfinitePane
+import gameObjects.Tree
 import vision.gears.webglmath.Vec2
+import vision.gears.webglmath.Vec3
 
 
 object ObjectMaker {
@@ -43,13 +45,8 @@ object ObjectMaker {
         }
     }
 
-    fun makeTree(gl: WebGL2RenderingContext, geometryStorage: GeometryStorage, materialStorage: MaterialStorage, offset:Vec2 = Vec2(0f,0f) ): GameObject {
-        return GameObject(*geometryStorage.treeGeometry.map { Mesh(materialStorage.treeMaterial, it) }.toTypedArray()).apply {
-            position.y = 3f
-            position.x = offset.x
-            position.z = offset.y
-            yaw = PI.toFloat()/2 *  App.random.nextInt(4)
-        }
+    fun makeTree(geometryStorage: GeometryStorage, materialStorage: MaterialStorage, offset:Vec2 = Vec2(0f,0f) ): GameObject {
+        return Tree(Vec3(offset.x,0f,offset.y),geometryStorage,materialStorage)
     }
 
     fun makeInfinitePane(gl: WebGL2RenderingContext, shaderStorage: ShaderStorage): GameObject {
