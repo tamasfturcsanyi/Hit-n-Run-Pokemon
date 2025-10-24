@@ -67,7 +67,6 @@ class CityBlock(val gl: WebGL2RenderingContext,geometryStorage: GeometryStorage,
         }
 
         if(App.random.nextFloat() < CAR_CHANCE){
-            println("hello")
             fixChildren.add(Car(geometryStorage,materialStorage).apply {
                 this.position.z = 120f
                 this.position.x = 60f

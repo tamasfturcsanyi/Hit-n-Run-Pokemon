@@ -78,6 +78,8 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
     var velocity = 0f
     var wheelsTurned = false
 
+    var showAxis = false
+
     val autoMotion = object : Motion(this) {
         override fun invoke(
             dt: Float,
@@ -109,6 +111,7 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
             if("DOWN" in keysPressed){
                 velocity -= dt * CAR_SPEED
             }
+            showAxis = ("K" in keysPressed)
 
             drivingWheel = drivingWheel.coerceIn(-PI.toFloat()/4f, PI.toFloat()/4f)
 
@@ -190,7 +193,7 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
         wheels.forEach { it.draw(*uniformProviders) }
         collisionBodies.forEach { if(it.visible) it.draw(*uniformProviders) }
 
-        if(wheelsTurned){
+        if(wheelsTurned && showAxis){
             orbs.forEach { it.draw(*uniformProviders) }
             rotationPointWheel.draw(*uniformProviders)
         }

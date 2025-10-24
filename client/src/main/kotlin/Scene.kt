@@ -335,6 +335,9 @@ class Scene (
   }
 
   private fun selfie(dt: Float) {
+    if(currentCameraMode == CameraModes.Selfie){
+      selfieRot = 0f
+    }
     selfieRot += dt / 10f
     camera.position.set(car.position + selfieOffset.rotate(car.yaw + selfieRot))
     camera.lookAt(car.position)

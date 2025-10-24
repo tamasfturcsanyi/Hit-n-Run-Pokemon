@@ -4,6 +4,7 @@ import org.w3c.dom.HTMLDivElement
 import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.events.*
 import org.khronos.webgl.Uint32Array
+import kotlin.js.Date
 import kotlin.random.Random
 
 class App(val canvas : HTMLCanvasElement, val overlay : HTMLDivElement) {
@@ -11,7 +12,7 @@ class App(val canvas : HTMLCanvasElement, val overlay : HTMLDivElement) {
   val gl = (canvas.getContext("webgl2", object{val antialias = false; val alpha = false}) ?: throw Error("Browser does not support WebGL2")) as WebGL2RenderingContext
 
   companion object{
-    val random = Random(1)
+    val random = Random.Default
   }
 
   init {
