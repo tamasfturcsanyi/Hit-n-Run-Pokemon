@@ -40,9 +40,9 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
     val backZ = -13f
 
     private val collisionBodies = listOf(
-        CollisionSphere(this,geometryStorage, materialStorage, 8f,Vec3(0f,0f,backZ)),
-        CollisionSphere(this,geometryStorage, materialStorage, 8f,  Vec3(0f,0f,frontZ)),
-        CollisionSphere(this, geometryStorage, materialStorage,8f,  Vec3(0f,0f,0f))
+        CollisionSphere(this, 8f, Vec3(0f,0f,backZ)),
+        CollisionSphere(this, 8f, Vec3(0f,0f,frontZ)),
+        CollisionSphere(this, 8f, Vec3(0f,0f,0f))
         )
 
     init {
@@ -138,7 +138,14 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
             for (body in it.getBodies()){
                 for (ourBody in collisionBodies){
                     if (ourBody.isCollision(body)){
-                        velocity *= -1.2f
+                        val parent = body.parent
+                        if(parent is Pokemon ){
+                            val force = Vec3.makeRandom(maxVal = 50f)
+                            force.y = 50f
+                            parent.hit(force)
+                        }else{
+                            velocity *= -1.2f
+                        }
                         return
                     }
                 }

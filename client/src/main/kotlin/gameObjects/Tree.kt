@@ -6,7 +6,6 @@ import collisionBodies.CollisionSphere
 import collisionBodies.HasCollisionBody
 import helpers.GeometryStorage
 import helpers.MaterialStorage
-import vision.gears.webglmath.Mat4
 import vision.gears.webglmath.UniformProvider
 import vision.gears.webglmath.Vec3
 import kotlin.math.PI
@@ -23,7 +22,7 @@ class Tree(position:Vec3,geometryStorage: GeometryStorage,materialStorage: Mater
         this.position.x = position.x
         this.position.z = position.z
 
-        this.collisionSphere = CollisionSphere(this,geometryStorage,materialStorage,5f)
+        this.collisionSphere = CollisionSphere(this, 5f)
         yaw = PI.toFloat()/2 *  App.random.nextInt(4)
     }
 

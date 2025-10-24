@@ -1,13 +1,13 @@
 package collisionBodies
 
 import GameObject
-import Mesh
-import helpers.GeometryStorage
-import helpers.MaterialStorage
-import vision.gears.webglmath.UniformProvider
 import vision.gears.webglmath.Vec3
 
-class CollisionSphere(parent:GameObject,geometryStorage: GeometryStorage,materialStorage: MaterialStorage,val radius:Float, val offset:Vec3 = Vec3.zeros.clone())
+class CollisionSphere(
+    parent: GameObject,
+    val radius: Float,
+    val offset: Vec3 = Vec3.zeros.clone()
+)
     :GameObject()
 {
     private var ct = 0f

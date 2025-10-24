@@ -21,7 +21,7 @@ class CityBlock(val gl: WebGL2RenderingContext,geometryStorage: GeometryStorage,
 
     val children :List<GameObject>
 
-    val poke :GameObject? = if(App.random.nextFloat() < POKEMON_CHANCE) Pokemon(gl,materialStorage,Vec3(47f,0f,47f)) else null
+    var spawned = false
 
     val cityBlockMotion = object : Motion(this) {
         override fun invoke(
@@ -31,7 +31,10 @@ class CityBlock(val gl: WebGL2RenderingContext,geometryStorage: GeometryStorage,
             interactors: ArrayList<GameObject>,
             spawn: ArrayList<GameObject>
         ): Boolean {
-            poke?.move?.invoke(dt, t, keysPressed, interactors, spawn)
+            if(!spawned){
+                spawned = true
+                spawn += Pokemon(gl,materialStorage,Vec3(47f,0f,47f)).apply { parent = gameObject }
+            }
 
             return true
         }
@@ -56,9 +59,6 @@ class CityBlock(val gl: WebGL2RenderingContext,geometryStorage: GeometryStorage,
             if(App.random.nextInt(10) == 0 || border){
                 fixChildren += Building(place,geometryStorage,materialStorage)
             }
-        }
-        if(poke != null){
-            fixChildren += poke
         }
 
         move = cityBlockMotion

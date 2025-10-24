@@ -20,7 +20,7 @@ class Building(position: Vec3,val geometryStorage: GeometryStorage,val materialS
             val z = i / size
             val off = 0.67f
             if((x == 0 || x == size-1) || (z == 0 || z == size-1)){
-                CollisionSphere(this, geometryStorage, materialStorage, off *32f , Vec3( -off + x * off,-off * 1.5f,-off + z * off) ).apply {
+                CollisionSphere(this, off *32f, Vec3( -off + x * off,-off * 1.5f,-off + z * off)).apply {
                     visible = true }
             }else
                 null
