@@ -405,9 +405,141 @@ class Scene (
     steeringWheel.draw(hudCamera)
   }
 
+  private val helpHTML = """
+   <!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hit &amp; Run: Pokémon — Controls</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      color: #111;
+    }
+
+    .container {
+      max-width: 800px;
+      background: #fff;
+      margin: 40px auto;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    h1 {
+      text-align: center;
+      color: #2a5298;
+      margin-bottom: 24px;
+      letter-spacing: 0.5px;
+    }
+
+    h2 {
+      color: #1e3c72;
+      margin-bottom: 4px;
+    }
+
+    .control {
+      background: #f8f9fb;
+      border-left: 4px solid #2a5298;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      border-radius: 8px;
+    }
+
+    .key {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: #2a5298;
+      color: #fff;
+      font-family: monospace;
+      font-weight: bold;
+      font-size: 0.95rem;
+      margin-right: 6px;
+    }
+
+    ul {
+      margin: 8px 0 0 1.25rem;
+      padding: 0;
+    }
+
+    li {
+      margin: 4px 0;
+    }
+
+    .note {
+      color: #333;
+      font-size: 0.95rem;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      color: #eee;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Controls</h1>
+
+    <div class="control">
+      <h2><span class="key">H</span> Help</h2>
+      <p class="note">Displays the help window.</p>
+    </div>
+
+    <div class="control">
+      <h2><span class="key">C</span> Camera</h2>
+      <p class="note">Switches between camera presets. Use number keys to select a preset.</p>
+    </div>
+
+    <div class="control">
+      <h2><span class="key">M</span> Shader</h2>
+      <p class="note">Cycles through shaders. Use number keys to select a shader.</p>
+    </div>
+
+    <div class="control">
+      <h2>Arrow Keys</h2>
+      <ul>
+        <li><strong>Up</strong>: accelerate</li>
+        <li><strong>Down</strong>: reverse</li>
+        <li><strong>Left / Right</strong>: steer left / right</li>
+      </ul>
+    </div>
+
+    <div class="control">
+      <h2><span class="key">SPACE</span> Steering Lock</h2>
+      <p class="note">Prevents the steering wheel from returning to center (locks current steering position).</p>
+    </div>
+
+    <div class="control">
+      <h2>Free Camera Mode</h2>
+      <p class="note">(like the free camera from Lab 5)</p>
+      <ul>
+        <li><span class="key">W / A / S / D</span>: move camera forward / left / back / right</li>
+        <li><span class="key">E / Q</span>: move camera up / down</li>
+        <li><span class="key">Mouse (hold)</span>: look around (look-at)</li>
+        <li><span class="key">Shift</span>: faster camera movement</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>Hit &amp; Run: Pokémon — Controls</footer>
+</body>
+</html>
+
+  """.trimIndent()
+
+
   fun update(gl : WebGL2RenderingContext, keysPressed : Set<String>, timeStamp : Double) {
     if("H" in keysPressed){
-
+      overlay.innerHTML = helpHTML
     } else if("C" in keysPressed){
       changeCameraModes(keysPressed)
     }else if("M" in keysPressed){
@@ -460,7 +592,5 @@ class Scene (
     overlay.innerHTML = html
   }
 
-  private fun displayHelp(){
 
-  }
 }
