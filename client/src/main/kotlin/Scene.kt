@@ -406,7 +406,7 @@ class Scene (
   }
 
   private val helpHTML = """
-   <!doctype html>
+ <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -461,6 +461,7 @@ class Scene (
       font-weight: bold;
       font-size: 0.95rem;
       margin-right: 6px;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.2);
     }
 
     ul {
@@ -507,9 +508,10 @@ class Scene (
     <div class="control">
       <h2>Arrow Keys</h2>
       <ul>
-        <li><strong>Up</strong>: accelerate</li>
-        <li><strong>Down</strong>: reverse</li>
-        <li><strong>Left / Right</strong>: steer left / right</li>
+        <li><span class="key">↑</span> Accelerate</li>
+        <li><span class="key">↓</span> Reverse</li>
+        <li><span class="key">←</span> Steer left</li>
+        <li><span class="key">→</span> Steer right</li>
       </ul>
     </div>
 
@@ -522,8 +524,8 @@ class Scene (
       <h2>Free Camera Mode</h2>
       <p class="note">(like the free camera from Lab 5)</p>
       <ul>
-        <li><span class="key">W / A / S / D</span>: move camera forward / left / back / right</li>
-        <li><span class="key">E / Q</span>: move camera up / down</li>
+        <li><span class="key">W</span> / <span class="key">A</span> / <span class="key">S</span> / <span class="key">D</span>: move camera forward / left / back / right</li>
+        <li><span class="key">E</span> / <span class="key">Q</span>: move camera up / down</li>
         <li><span class="key">Mouse (hold)</span>: look around (look-at)</li>
         <li><span class="key">Shift</span>: faster camera movement</li>
       </ul>
@@ -533,6 +535,7 @@ class Scene (
   <footer>Hit &amp; Run: Pokémon — Controls</footer>
 </body>
 </html>
+
 
   """.trimIndent()
 
