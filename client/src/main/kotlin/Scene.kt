@@ -204,11 +204,17 @@ class Scene (
     gl.enable(GL.DEPTH_TEST)
   }
 
+  var centerX = 500f
+  var centerY = 500f
+
   fun resize(gl : WebGL2RenderingContext, canvas : HTMLCanvasElement) {
     gl.viewport(0, 0, canvas.width, canvas.height)
     camera.setAspectRatio(canvas.width.toFloat() / canvas.height.toFloat())
     confusedCamera.setAspectRatio(canvas.width.toFloat() / canvas.height.toFloat())
     hudCamera.setAspectRatio(canvas.width.toFloat() / canvas.height.toFloat())
+
+    //centerX = hudCamera.windowSize.x /2f
+    //centerY = hudCamera.windowSize.y /2f
 
     defaultFramebuffer = DefaultFramebuffer(canvas.width, canvas.height)
     postProcFramebuffer = Framebuffer(gl,1,canvas.width,canvas.height)
@@ -412,7 +418,7 @@ class Scene (
   }
 
   private val titleHTML = """
-   <!doctype html>
+  <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -424,20 +430,15 @@ class Scene (
     body {
       margin: 0;
       height: 100vh;
-      font-family: 'Press Start 2P', monospace;
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
       background: radial-gradient(circle at center, #b32d2d 0%, #5c1a1a 80%);
       overflow: hidden;
-      text-align: center;
+      font-family: 'Press Start 2P', monospace;
+      color: #fff;
     }
 
     /* Low-poly animated red background */
     .lowpoly {
-      position: absolute;
+      position: fixed;
       inset: 0;
       background:
         linear-gradient(135deg, #7a1c1c 25%, transparent 25%) -25px 0,
@@ -456,12 +457,21 @@ class Scene (
       to { background-position: 100px 100px, 100px 100px, 100px 100px, 100px 100px; }
     }
 
+    /* Centered absolute container */
+    .title-container {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 1;
+    }
+
     h1 {
       font-size: 2.4rem;
       color: #ff4444;
       text-shadow: 4px 4px #000;
       letter-spacing: 4px;
-      z-index: 1;
       animation: glow 2s ease-in-out infinite alternate;
       margin-bottom: 20px;
     }
@@ -476,7 +486,6 @@ class Scene (
       font-size: 1rem;
       text-shadow: 2px 2px #000;
       margin-top: 10px;
-      z-index: 1;
       opacity: 0.9;
     }
 
@@ -485,7 +494,6 @@ class Scene (
       color: #fff;
       text-shadow: 2px 2px #000;
       margin-top: 60px;
-      z-index: 1;
       animation: blink 1.2s infinite alternate;
       line-height: 2;
     }
@@ -511,15 +519,19 @@ class Scene (
 <body>
   <div class="lowpoly"></div>
 
-  <h1>Hit &amp; Run: Pokémon</h1>
-  <div class="subtitle">by Turcsányi Tamás</div>
+  <!-- You can dynamically replace left/top in this container: -->
+  <div class="title-container" style="position:absolute; left:${centerX.toInt()}px; top:${centerY.toInt()}px; transform:translate(-50%, -50%);">
+    <h1>Hit &amp; Run: Pokémon</h1>
+    <div class="subtitle">by Turcsányi Tamás</div>
 
-  <div class="hint">
-    Press <span class="key">↑</span><span class="key">↓</span><span class="key">←</span><span class="key">→</span> to start<br>
-    Press <span class="key">H</span> for more information
+    <div class="hint">
+      Press <span class="key">↑</span><span class="key">↓</span><span class="key">←</span><span class="key">→</span> to start<br>
+      Press <span class="key">H</span> for more information
+    </div>
   </div>
 </body>
 </html>
+
 
   """.trimIndent()
 
