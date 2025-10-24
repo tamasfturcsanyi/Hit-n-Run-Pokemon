@@ -378,24 +378,18 @@ class Scene (
   }
 
   fun update(gl : WebGL2RenderingContext, keysPressed : Set<String>, timeStamp : Double) {
-    for (mode in RenderModes.entries){
-      if ((mode.ordinal + 1).toString() in keysPressed ){
-        currentMode = mode
-      }
+    if("C" in keysPressed){
+      changeCameraModes(keysPressed)
+    }else if("M" in keysPressed){
+      changeRenderModes(keysPressed)
+    }else{
+      overlay.innerHTML = """<font color="red", size="16">${Pokemon.nDied}/${Pokemon.count}"""
     }
-    for (mode in CameraModes.entries){
-      if ((mode.ordinal + RenderModes.entries.size + 1).toString() in keysPressed ){
-        currentCameraMode = mode
-      }
-    }
+
+
     if("W" in keysPressed){
       currentCameraMode = CameraModes.Free
     }
-
-    //overlay.innerHTML = """<font color="red", size="16">Shader${currentMode.ordinal + 1}: ${currentMode.name}
-                           //Camera${currentCameraMode.ordinal + RenderModes.entries.size + 1}: ${currentCameraMode.name}  </font>""".trimMargin()
-
-    overlay.innerHTML = """<font color="red", size="16">${Pokemon.nDied}/${Pokemon.count}"""
 
 
     preRender(gl,keysPressed)
@@ -406,5 +400,38 @@ class Scene (
       RenderModes.MOTION_BLUR -> motionBlur(gl)
       //RenderModes.FOCUS -> focus(gl)
     }
+  }
+
+  private fun changeCameraModes(keysPressed: Set<String>) {
+    var html = """<font color="white", size="32"><p>Cameras:</p>"""
+
+    val red = """ style="color: red;" """
+
+
+    for (mode in CameraModes.entries) {
+      val pharagraph = """ <p ${if(mode == currentCameraMode) red else ""} >${mode.ordinal + 1}: ${mode.name}</p> """
+      html += pharagraph
+      if ((mode.ordinal + 1).toString() in keysPressed) {
+        currentCameraMode = mode
+      }
+    }
+
+    overlay.innerHTML = html
+  }
+
+  private fun changeRenderModes(keysPressed: Set<String>) {
+    var html = """<font color="white", size="32"><p>Shaders:</p>"""
+
+    val red = """ style="color: red;" """
+
+    for (mode in RenderModes.entries) {
+      val pharagraph = """ <p ${if(mode == currentMode) red else ""} >${mode.ordinal + 1}: ${mode.name}</p> """
+      html += pharagraph
+      if ((mode.ordinal + 1).toString() in keysPressed) {
+        currentMode = mode
+      }
+    }
+
+    overlay.innerHTML = html
   }
 }

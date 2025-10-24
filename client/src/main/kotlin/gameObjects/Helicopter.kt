@@ -40,7 +40,6 @@ class Helicopter(val car: Car) : GameObject() {
             val targetPos = car.position + ((offset).xyz0 * car.modelMatrix).xyz
             val diff = targetPos - gameObject.position
             offset.y = 10f + diff.length()/2
-            offset.z = 30f * if("C" in keysPressed ) 1f else -1f
             physicsBody.force.set( (diff * 2f) )
 
             physicsBody.move(dt)
