@@ -53,7 +53,7 @@ class Scene (
   private lateinit var framebuffers: Array<Framebuffer>
 
   private val framebufferCube = FramebufferCube(gl,1,512)
-  var frameCount = 0
+  var frameCount = 400
 
   private val quadGeometry = TexturedQuadGeometry(gl)
   private val flipQuadGeometry = FlipQuadGeometry(gl)
@@ -213,8 +213,6 @@ class Scene (
     confusedCamera.setAspectRatio(canvas.width.toFloat() / canvas.height.toFloat())
     hudCamera.setAspectRatio(canvas.width.toFloat() / canvas.height.toFloat())
 
-    //centerX = hudCamera.windowSize.x /2f
-    //centerY = hudCamera.windowSize.y /2f
 
     defaultFramebuffer = DefaultFramebuffer(canvas.width, canvas.height)
     postProcFramebuffer = Framebuffer(gl,1,canvas.width,canvas.height)
@@ -246,10 +244,10 @@ class Scene (
 
 
   private val selfieOffset = Vec3(Vec3(0f, 10f, 50f))
+  private var selfieRot = 0f
 
   private val hoodOffset = Vec3(Vec3(0f, 5f, 12f))
 
-  var lastTouched = timeAtFirstFrame
 
   private fun logic(gl: WebGL2RenderingContext, keysPressed: Set<String>){
     val timeAtThisFrame = Date().getTime()
@@ -259,7 +257,6 @@ class Scene (
 
     if(keysPressed.isNotEmpty()){
       frameCount = 0
-      lastTouched = timeAtThisFrame
     }
     updateCamera(dt, keysPressed)
 
@@ -288,8 +285,15 @@ class Scene (
     }
   }
 
+  private var titleShowing = true
+
   private fun updateCamera(dt: Float, keysPressed: Set<String>) {
     frameCount += 1
+
+    if(titleShowing){
+      selfie(dt)
+      return
+    }
 
     when (currentCameraMode) {
       CameraModes.Helicopter -> {
@@ -309,8 +313,7 @@ class Scene (
       }
 
       CameraModes.Selfie -> {
-        camera.position.set(car.position + selfieOffset.rotate(car.yaw))
-        camera.lookAt(car.position)
+        selfie(dt)
       }
 
       CameraModes.Hood -> {
@@ -329,6 +332,12 @@ class Scene (
       }
 
     camera.update()
+  }
+
+  private fun selfie(dt: Float) {
+    selfieRot += dt / 10f
+    camera.position.set(car.position + selfieOffset.rotate(car.yaw + selfieRot))
+    camera.lookAt(car.position)
   }
 
   fun edge(gl: WebGL2RenderingContext){
@@ -418,7 +427,7 @@ class Scene (
   }
 
   private val titleHTML = """
-  <!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -430,41 +439,18 @@ class Scene (
     body {
       margin: 0;
       height: 100vh;
-      background: radial-gradient(circle at center, #b32d2d 0%, #5c1a1a 80%);
-      overflow: hidden;
+      background: #5c1a1a;
       font-family: 'Press Start 2P', monospace;
       color: #fff;
+      overflow: hidden;
     }
 
-    /* Low-poly animated red background */
-    .lowpoly {
-      position: fixed;
-      inset: 0;
-      background:
-        linear-gradient(135deg, #7a1c1c 25%, transparent 25%) -25px 0,
-        linear-gradient(225deg, #7a1c1c 25%, transparent 25%) -25px 0,
-        linear-gradient(315deg, #7a1c1c 25%, transparent 25%),
-        linear-gradient(45deg, #7a1c1c 25%, transparent 25%);
-      background-size: 100px 100px;
-      background-color: #5c1a1a;
-      opacity: 0.25;
-      animation: moveBG 15s linear infinite;
-      z-index: 0;
-    }
-
-    @keyframes moveBG {
-      from { background-position: 0 0, 0 0, 0 0, 0 0; }
-      to { background-position: 100px 100px, 100px 100px, 100px 100px, 100px 100px; }
-    }
-
-    /* Centered absolute container */
     .title-container {
       position: absolute;
-      left: 50%;
-      top: 50%;
+      left: ${centerX.toInt()}px;
+      top: ${centerY.toInt()}px;
       transform: translate(-50%, -50%);
       text-align: center;
-      z-index: 1;
     }
 
     h1 {
@@ -490,16 +476,17 @@ class Scene (
     }
 
     .hint {
-      font-size: 0.9rem;
+      font-size: 1rem;
       color: #fff;
       text-shadow: 2px 2px #000;
       margin-top: 60px;
-      animation: blink 1.2s infinite alternate;
+      animation: subtleBlink 2s ease-in-out infinite alternate;
       line-height: 2;
+      opacity: 1;
     }
 
-    @keyframes blink {
-      from { opacity: 0.3; }
+    @keyframes subtleBlink {
+      from { opacity: 0.8; }
       to { opacity: 1; }
     }
 
@@ -517,10 +504,7 @@ class Scene (
   </style>
 </head>
 <body>
-  <div class="lowpoly"></div>
-
-  <!-- You can dynamically replace left/top in this container: -->
-  <div class="title-container" style="position:absolute; left:${centerX.toInt()}px; top:${centerY.toInt()}px; transform:translate(-50%, -50%);">
+  <div class="title-container">
     <h1>Hit &amp; Run: Pokémon</h1>
     <div class="subtitle">by Turcsányi Tamás</div>
 
@@ -706,13 +690,21 @@ class Scene (
 
 
   fun update(gl : WebGL2RenderingContext, keysPressed : Set<String>, timeStamp : Double) {
+    if(!titleShowing){
+      titleShowing = (frameCount > 300 )
+    }
+
+    if("UP" in keysPressed|| "DOWN" in keysPressed || "LEFT" in keysPressed || "RIGHT" in keysPressed){
+      titleShowing = false
+    }
+
     if("H" in keysPressed){
       overlay.innerHTML = helpHTML
     } else if("C" in keysPressed){
       changeCameraModes(keysPressed)
     }else if("M" in keysPressed){
       changeRenderModes(keysPressed)
-    }else if(lastTouched-timeAtLastFrame > 10f || true) {
+    }else if(titleShowing) {
       overlay.innerHTML = titleHTML
     }else{
       val text = if(Pokemon.nDied != Pokemon.count && Pokemon.count != 0)  "${Pokemon.nDied}/${Pokemon.count}" else "Caught Them All!"
