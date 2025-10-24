@@ -26,14 +26,15 @@ enum class CameraModes{
   GTA1,
   Selfie,
   Hood,
-  Free
+  Free,
+  Satellite
 }
 
 fun Vec3.outOfBounds(): Boolean {
-  return (abs(x) > 100f * MAP_SIZE || abs(z) > 100f * MAP_SIZE )
+  return (abs(x) > 200f * MAP_SIZE || abs(z) > 200f * MAP_SIZE )
 }
 
-const val MAP_SIZE = 3
+const val MAP_SIZE = 9
 
 class Scene (
     val gl : WebGL2RenderingContext,
@@ -274,6 +275,12 @@ class Scene (
         camera.position.set(car.position + actualOffset)
         camera.lookAt((Vec3(0f,0f,100000f).xyz1 * Mat4().rotate(car.yaw, Vec3(0f,1f,0f))).xyz)
       }
+      CameraModes.Satellite->{
+        camera.position.y = 400f * MAP_SIZE
+        camera.position.x = 0f
+        camera.position.z = 0f
+        camera.lookAt(Vec3(0f,-1f,0f))
+      }
     }
 
     camera.update()
@@ -299,7 +306,7 @@ class Scene (
     gameObjects.forEach { it.update() }
     updateSteeringWheel()
 
-    if(car.position.outOfBounds() || helicopter.position.outOfBounds()){
+    if(car.getPosition().outOfBounds() || helicopter.getPosition().outOfBounds()){
       car.position.set(0f,6f,0f)
       car.velocity = 0f
       helicopter.reset()

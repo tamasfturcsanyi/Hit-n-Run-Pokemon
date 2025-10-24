@@ -58,7 +58,7 @@ class Pokemon(gl: WebGL2RenderingContext, materialStorage: MaterialStorage, offs
             if(!flying){
                 position += dir * SPEED * dt
                 position.y = (round(sin(t*10f) * 10f ))/10f + 1f
-                if(position.outOfBounds()){
+                if(getPosition().outOfBounds()){
                     dir *= -1f
                     yaw += PI.toFloat()
                 }
