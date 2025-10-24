@@ -5,7 +5,6 @@ import GameObject
 import WebGL2RenderingContext
 import collisionBodies.CollisionSphere
 import collisionBodies.HasCollisionBody
-import gameObjects.Building.Companion.thisScale
 import helpers.GeometryStorage
 import helpers.MaterialStorage
 import helpers.ObjectMaker
@@ -19,7 +18,7 @@ class CityBlock(val gl: WebGL2RenderingContext,geometryStorage: GeometryStorage,
 
     val children :List<GameObject>
 
-    var spawned = false
+    var spawned = border
 
     val cityBlockMotion = object : Motion(this) {
         override fun invoke(

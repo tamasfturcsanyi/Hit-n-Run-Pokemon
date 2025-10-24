@@ -11,7 +11,7 @@ class App(val canvas : HTMLCanvasElement, val overlay : HTMLDivElement) {
   val gl = (canvas.getContext("webgl2", object{val antialias = false; val alpha = false}) ?: throw Error("Browser does not support WebGL2")) as WebGL2RenderingContext
 
   companion object{
-    val random = Random(0)
+    val random = Random(1)
   }
 
   init {

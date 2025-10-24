@@ -67,7 +67,7 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
         }
     )
 
-    private val rotationPointWheel = GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray())
+    private val rotationPointWheel = GameObject(*sphereGeometry.map { Mesh(materialStorage.pokeMaterial, it) }.toTypedArray())
 
     private val orbs:List<GameObject> = List(10) { _ -> GameObject(*sphereGeometry.map { Mesh(materialStorage.phongMaterial2, it) }.toTypedArray()).apply {
         this.parent = this@Car
