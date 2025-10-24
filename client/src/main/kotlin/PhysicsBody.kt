@@ -34,4 +34,9 @@ class PhysicsBody {
     fun applyGravity(){
         force.y -= 10f
     }
+
+    fun reset(){
+        position.set(0f,0f,0f)
+        momentum.set(0f,0f,0f)
+    }
 }

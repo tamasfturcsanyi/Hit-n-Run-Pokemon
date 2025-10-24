@@ -10,6 +10,14 @@ class Helicopter(val car: Car) : GameObject() {
     override fun draw(vararg uniformProviders: UniformProvider) {
         // invisible
     }
+
+    fun reset() {
+        position.set(0f,0f,0f)
+        physicsBody.reset()
+
+        angularMomentum = 0f
+    }
+
     private val offset = Vec3(0f, 40f, -30f)
 
     private val physicsBody = PhysicsBody()

@@ -29,6 +29,11 @@ enum class CameraModes{
   Free
 }
 
+private fun Vec3.outOfBounds(): Boolean {
+  return (abs(x) > 400f * MAP_SIZE || abs(z) > 400f * MAP_SIZE )
+}
+
+const val MAP_SIZE = 9
 
 class Scene (
     val gl : WebGL2RenderingContext,
@@ -140,7 +145,7 @@ class Scene (
     }
   }
 
-  private var city = makeCity(9)
+  private var city = makeCity(MAP_SIZE)
 
   init {
     gameObjects += car
@@ -290,9 +295,10 @@ class Scene (
     gameObjects.forEach { it.update() }
     updateSteeringWheel()
 
-
-    blurMesh.apply {
-      this["weight"]?.set(1.0f/10f)
+    if(car.position.outOfBounds() || helicopter.position.outOfBounds()){
+      car.position.set(0f,6f,0f)
+      car.velocity = 0f
+      helicopter.reset()
     }
   }
 
