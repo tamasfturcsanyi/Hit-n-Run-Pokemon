@@ -15,10 +15,10 @@ import kotlin.math.*
 
 enum class RenderModes{
   NORMAL,
-  //ROLL,
+  ROLL,
   EDGE,
   MOTION_BLUR,
-  //FOCUS
+  FOCUS
 }
 
 enum class CameraModes{
@@ -34,6 +34,7 @@ fun Vec3.outOfBounds(): Boolean {
 }
 
 const val MAP_SIZE = 3
+private const val FOCUS_ADJUSTMENT = 5.5f
 
 class Scene (
     val gl : WebGL2RenderingContext,
@@ -204,9 +205,13 @@ class Scene (
     camera.setAspectRatio(canvas.width.toFloat() / canvas.height.toFloat())
     hudCamera.setAspectRatio(canvas.width.toFloat() / canvas.height.toFloat())
 
+
+
     defaultFramebuffer = DefaultFramebuffer(canvas.width, canvas.height)
     postProcFramebuffer = Framebuffer(gl,1,canvas.width,canvas.height)
 
+    postProcRollMaterial["rawTexture"]?.set(postProcFramebuffer.targets[0] )
+    horizontMaterial["rawTexture"]?.set(postProcFramebuffer.targets[0] )
     horizontalMinMaxFramebuffer = Framebuffer(gl, 2, canvas.width,canvas.height)
 
     verticMaterial["minP"]?.set(horizontalMinMaxFramebuffer.targets[0])
@@ -318,6 +323,19 @@ class Scene (
 
   }
 
+  val postProcRollProgram = Program(gl,shaderStorage.vsQuad,shaderStorage.fsRoll)
+  val postProcRollMaterial = Material(postProcRollProgram)
+  val postProcRollMesh = Mesh(postProcRollMaterial, flipQuadGeometry)
+
+
+  private fun roll(gl: WebGL2RenderingContext){
+    postProcFramebuffer.bind(gl)
+
+    normal(gl,postProcFramebuffer)
+
+    defaultFramebuffer.bind(gl)
+    postProcRollMesh.draw()
+  }
 
   private fun motionBlur(gl: WebGL2RenderingContext, currentCamera: PerspectiveCamera = camera){
     framebuffers[0].bind(gl)
@@ -396,9 +414,9 @@ class Scene (
     when(currentMode){
       RenderModes.NORMAL-> normal(gl)
       RenderModes.EDGE -> edge(gl)
-      //RenderModes.ROLL -> roll(gl)
+      RenderModes.ROLL -> roll(gl)
       RenderModes.MOTION_BLUR -> motionBlur(gl)
-      //RenderModes.FOCUS -> focus(gl)
+      RenderModes.FOCUS -> focus(gl)
     }
   }
 
