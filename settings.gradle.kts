@@ -1,2 +1,2 @@
 include("client")//## multi-project build template; a single included subproject
-rootProject.name = "lab5"
+rootProject.name = "hit n run pokemon"

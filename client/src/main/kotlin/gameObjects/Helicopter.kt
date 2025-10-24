@@ -14,6 +14,7 @@ class Helicopter(val car: Car) : GameObject() {
     fun reset() {
         position.set(0f,0f,0f)
         physicsBody.reset()
+        lookAt.set(car.position)
 
         angularMomentum = 0f
     }

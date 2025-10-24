@@ -240,7 +240,7 @@ class Scene (
   private val hoodOffset = Vec3(Vec3(0f, 5f, 12f))
 
 
-  private fun preRender(gl: WebGL2RenderingContext, keysPressed: Set<String>){
+  private fun logic(gl: WebGL2RenderingContext, keysPressed: Set<String>){
     val timeAtThisFrame = Date().getTime()
     val dt = (timeAtThisFrame - timeAtLastFrame).toFloat() / 1000.0f
     val t  = (timeAtThisFrame - timeAtFirstFrame).toFloat() / 1000.0f
@@ -249,49 +249,12 @@ class Scene (
     if(keysPressed.isNotEmpty()){
       frameCount = 0
     }
-    frameCount = frameCount+1
-
-    when (currentCameraMode) {
-      CameraModes.Helicopter ->{
-        camera.position.set(helicopter.position)
-        camera.lookAt(helicopter.lookAt)
-      }
-      CameraModes.Free ->{
-        camera.move(dt, keysPressed)
-      }
-      CameraModes.GTA1 ->{
-        camera.position.y = 400f
-        camera.position.x = car.position.x
-        camera.position.z = car.position.z
-        camera.lookAt(car.position)
-      }
-      CameraModes.Selfie->{
-        camera.position.set(car.position + (selfieOffset.xyz1 * Mat4().rotate(car.yaw, Vec3(0f,1f,0f))).xyz)
-        camera.lookAt(car.position)
-      }
-      CameraModes.Hood->{
-        hoodOffset.z = 12 + max(car.velocity/30f,0f)
-        val actualOffset = (hoodOffset.xyz1 * Mat4().rotate(car.yaw, Vec3(0f,1f,0f))).xyz
-        camera.position.set(car.position + actualOffset)
-        camera.lookAt((Vec3(0f,0f,100000f).xyz1 * Mat4().rotate(car.yaw, Vec3(0f,1f,0f))).xyz)
-      }
-      CameraModes.Satellite->{
-        camera.position.y = 400f * MAP_SIZE
-        camera.position.x = 0f
-        camera.position.z = 0f
-        camera.lookAt(Vec3(0f,-1f,0f))
-      }
-    }
-
-    camera.update()
-
-
+    updateCamera(dt, keysPressed)
 
     // clear the screen
     gl.clearColor(0.3f, 0.0f, 0.3f, 1.0f)
     gl.clearDepth(1.0f)
 
-    //animateBluePoke(delta = dt)
 
     val spawn = ArrayList<GameObject>()
     val killList = ArrayList<GameObject>()
@@ -313,6 +276,49 @@ class Scene (
     }
   }
 
+  private fun updateCamera(dt: Float, keysPressed: Set<String>) {
+    frameCount += 1
+
+    when (currentCameraMode) {
+      CameraModes.Helicopter -> {
+        camera.position.set(helicopter.position)
+        camera.lookAt(helicopter.lookAt)
+      }
+
+      CameraModes.Free -> {
+        camera.move(dt, keysPressed)
+      }
+
+      CameraModes.GTA1 -> {
+        camera.position.y = 400f
+        camera.position.x = car.position.x
+        camera.position.z = car.position.z
+        camera.lookAt(car.position)
+      }
+
+      CameraModes.Selfie -> {
+        camera.position.set(car.position + (selfieOffset.xyz1 * Mat4().rotate(car.yaw, Vec3(0f, 1f, 0f))).xyz)
+        camera.lookAt(car.position)
+      }
+
+      CameraModes.Hood -> {
+        hoodOffset.z = 12 + max(car.velocity / 30f, 0f)
+        val actualOffset = (hoodOffset.xyz1 * Mat4().rotate(car.yaw, Vec3(0f, 1f, 0f))).xyz
+        camera.position.set(car.position + actualOffset)
+        camera.lookAt((Vec3(0f, 0f, 100000f).xyz1 * Mat4().rotate(car.yaw, Vec3(0f, 1f, 0f))).xyz)
+      }
+
+      CameraModes.Satellite -> {
+        camera.position.y = 400f * MAP_SIZE
+        camera.position.x = 0f
+        camera.position.z = 0f
+        camera.lookAt(Vec3(0f, -1f, 0f))
+      }
+      }
+
+    camera.update()
+  }
+
   fun edge(gl: WebGL2RenderingContext){
     postProcFramebuffer.bind(gl)
 
@@ -332,8 +338,6 @@ class Scene (
   val postProcRollProgram = Program(gl,shaderStorage.vsQuad,shaderStorage.fsRoll)
   val postProcRollMaterial = Material(postProcRollProgram)
   val postProcRollMesh = Mesh(postProcRollMaterial, flipQuadGeometry)
-
-
   private fun roll(gl: WebGL2RenderingContext){
     postProcFramebuffer.bind(gl)
 
@@ -402,21 +406,18 @@ class Scene (
   }
 
   fun update(gl : WebGL2RenderingContext, keysPressed : Set<String>, timeStamp : Double) {
-    if("C" in keysPressed){
+    if("H" in keysPressed){
+
+    } else if("C" in keysPressed){
       changeCameraModes(keysPressed)
     }else if("M" in keysPressed){
       changeRenderModes(keysPressed)
     }else{
-      overlay.innerHTML = """<font color="red", size="16">${Pokemon.nDied}/${Pokemon.count}"""
+      overlay.innerHTML = """<font color="red", size="32">${Pokemon.nDied}/${Pokemon.count}"""
     }
 
 
-    if("W" in keysPressed){
-      currentCameraMode = CameraModes.Free
-    }
-
-
-    preRender(gl,keysPressed)
+    logic(gl,keysPressed)
     when(currentMode){
       RenderModes.NORMAL-> normal(gl)
       RenderModes.EDGE -> edge(gl)
@@ -457,5 +458,9 @@ class Scene (
     }
 
     overlay.innerHTML = html
+  }
+
+  private fun displayHelp(){
+
   }
 }
