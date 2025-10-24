@@ -2,7 +2,6 @@ package gameObjects
 
 import GameObject
 import PhysicsBody
-import vision.gears.webglmath.Mat4
 import vision.gears.webglmath.UniformProvider
 import vision.gears.webglmath.Vec3
 import kotlin.math.exp

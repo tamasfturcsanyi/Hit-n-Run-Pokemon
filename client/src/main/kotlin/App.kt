@@ -4,7 +4,6 @@ import org.w3c.dom.HTMLDivElement
 import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.events.*
 import org.khronos.webgl.Uint32Array
-import kotlin.js.Date
 import kotlin.random.Random
 
 class App(val canvas : HTMLCanvasElement, val overlay : HTMLDivElement) {
@@ -31,7 +30,6 @@ class App(val canvas : HTMLCanvasElement, val overlay : HTMLDivElement) {
 
   val keysPressed = HashSet<String>()
 
-  @Suppress("UNUSED_PARAMETER")
   fun registerEventHandlers() {
     document.onkeydown =  { 
       event : KeyboardEvent ->
