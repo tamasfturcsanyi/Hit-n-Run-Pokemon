@@ -9,10 +9,13 @@ import helpers.GeometryStorage
 import helpers.MaterialStorage
 import helpers.ObjectMaker
 import helpers.ShaderStorage
+import rotate
 import vision.gears.webglmath.UniformProvider
 import vision.gears.webglmath.Vec3
+import kotlin.math.PI
 
 const val TREE_CHANCE = 0.2f
+const val CAR_CHANCE = 0.1f
 
 class CityBlock(val gl: WebGL2RenderingContext,geometryStorage: GeometryStorage,shaderStorage: ShaderStorage,materialStorage: MaterialStorage, border:Boolean = false) : GameObject(),HasCollisionBody {
 
@@ -61,6 +64,16 @@ class CityBlock(val gl: WebGL2RenderingContext,geometryStorage: GeometryStorage,
             if(App.random.nextInt(10) == 0 || border){
                 fixChildren += Building(place,geometryStorage,materialStorage)
             }
+        }
+
+        if(App.random.nextFloat() < CAR_CHANCE){
+            println("hello")
+            fixChildren.add(Car(geometryStorage,materialStorage).apply {
+                this.position.z = 120f
+                this.position.x = 60f
+                yaw = App.random.nextInt(4) * PI.toFloat()/2f
+                position.set(position.rotate(yaw))
+            })
         }
 
         move = cityBlockMotion

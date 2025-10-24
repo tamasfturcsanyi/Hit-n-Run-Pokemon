@@ -34,6 +34,10 @@ fun Vec3.outOfBounds(): Boolean {
   return (abs(x) > 200f * MAP_SIZE || abs(z) > 200f * MAP_SIZE )
 }
 
+fun Vec3.rotate(yaw:Float): Vec3 {
+  return Vec3((this.xyz1 * Mat4().rotate(yaw, Vec3(0f, 1f, 0f))).xyz)
+}
+
 const val MAP_SIZE = 9
 
 class Scene (
@@ -297,15 +301,15 @@ class Scene (
       }
 
       CameraModes.Selfie -> {
-        camera.position.set(car.position + (selfieOffset.xyz1 * Mat4().rotate(car.yaw, Vec3(0f, 1f, 0f))).xyz)
+        camera.position.set(car.position + selfieOffset.rotate(car.yaw))
         camera.lookAt(car.position)
       }
 
       CameraModes.Hood -> {
         hoodOffset.z = 12 + max(car.velocity / 30f, 0f)
-        val actualOffset = (hoodOffset.xyz1 * Mat4().rotate(car.yaw, Vec3(0f, 1f, 0f))).xyz
+        val actualOffset = hoodOffset.rotate(car.yaw)
         camera.position.set(car.position + actualOffset)
-        camera.lookAt((Vec3(0f, 0f, 100000f).xyz1 * Mat4().rotate(car.yaw, Vec3(0f, 1f, 0f))).xyz)
+        camera.lookAt(Vec3(0f, 0f, 100000f).rotate(car.yaw))
       }
 
       CameraModes.Satellite -> {
@@ -583,7 +587,8 @@ class Scene (
     }else if("M" in keysPressed){
       changeRenderModes(keysPressed)
     }else{
-      overlay.innerHTML = """<font color="red", size="32">${Pokemon.nDied}/${Pokemon.count}"""
+      val text = if(Pokemon.nDied != Pokemon.count && Pokemon.count != 0)  "${Pokemon.nDied}/${Pokemon.count}" else "Caught Them All!"
+      overlay.innerHTML = """<font color="red", size="32"> $text"""
     }
 
 

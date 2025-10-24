@@ -8,6 +8,7 @@ import collisionBodies.HasCollisionBody
 import helpers.GeometryStorage
 import helpers.MaterialStorage
 import org.khronos.webgl.get
+import rotate
 import vision.gears.webglmath.Mat4
 import vision.gears.webglmath.UniformProvider
 import vision.gears.webglmath.Vec3
@@ -88,7 +89,7 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
 
             velocity *= 0.99f
 
-            val forward = (Vec4(0f,0f,1f,1f) * Mat4().rotate(gameObject.yaw, Vec3(0f,1f,0f))).xyz
+            val forward = Vec3(0f,0f,1f).rotate(gameObject.yaw)
 
             if("LEFT" in keysPressed){
                 val speed = STEERING_SPEED * if(drivingWheel < 0f) 2f else 1f
