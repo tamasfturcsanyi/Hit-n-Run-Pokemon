@@ -34,7 +34,6 @@ fun Vec3.outOfBounds(): Boolean {
 }
 
 const val MAP_SIZE = 3
-private const val FOCUS_ADJUSTMENT = 5.5f
 
 class Scene (
     val gl : WebGL2RenderingContext,
@@ -186,7 +185,7 @@ class Scene (
   val camera = PerspectiveCamera()
   private val hudCamera = OrthoCamera()
   private val confusedCamera = PerspectiveCamera()
-  private var focalDistance = 15f
+  private var focalDistance = 38f
 
 
 
@@ -203,9 +202,8 @@ class Scene (
   fun resize(gl : WebGL2RenderingContext, canvas : HTMLCanvasElement) {
     gl.viewport(0, 0, canvas.width, canvas.height)
     camera.setAspectRatio(canvas.width.toFloat() / canvas.height.toFloat())
+    confusedCamera.setAspectRatio(canvas.width.toFloat() / canvas.height.toFloat())
     hudCamera.setAspectRatio(canvas.width.toFloat() / canvas.height.toFloat())
-
-
 
     defaultFramebuffer = DefaultFramebuffer(canvas.width, canvas.height)
     postProcFramebuffer = Framebuffer(gl,1,canvas.width,canvas.height)
@@ -226,6 +224,7 @@ class Scene (
     blurMesh.apply {
       this["newFrame"]?.set(framebuffers[0].targets[0])
       this["oldFrame"]?.set(framebuffers[1].targets[0])
+      this["weight"]?.set(1.0f/10f)
     }
     showMesh.apply {
       this["averagedFrame"]?.set(framebuffers[2].targets[0])
