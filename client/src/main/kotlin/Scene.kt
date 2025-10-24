@@ -33,7 +33,7 @@ fun Vec3.outOfBounds(): Boolean {
   return (abs(x) > 100f * MAP_SIZE || abs(z) > 100f * MAP_SIZE )
 }
 
-const val MAP_SIZE = 9
+const val MAP_SIZE = 3
 
 class Scene (
     val gl : WebGL2RenderingContext,

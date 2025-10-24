@@ -10,7 +10,7 @@ import vision.gears.webglmath.UniformProvider
 import vision.gears.webglmath.Vec3
 import kotlin.math.PI
 
-class Building(position: Vec3, geometryStorage: GeometryStorage, private val materialStorage: MaterialStorage)
+class Building(position: Vec3,val geometryStorage: GeometryStorage, private val materialStorage: MaterialStorage)
     : GameObject(*geometryStorage.buildingGeometry.map { Mesh(materialStorage.buildingMaterial, it) }.toTypedArray()),
     HasCollisionBody
 {
@@ -20,8 +20,14 @@ class Building(position: Vec3, geometryStorage: GeometryStorage, private val mat
             val z = i / size
             val off = 0.67f
             if((x == 0 || x == size-1) || (z == 0 || z == size-1)){
-                CollisionSphere(this, off *32f, Vec3( -off + x * off,-off * 1.5f,-off + z * off)).apply {
-                    visible = true }
+                CollisionSphere(this,
+                    off *40f,
+                    Vec3( -off + x * off,-off * 1.5f,-off + z * off),
+                    geometryStorage,
+                    materialStorage
+                ).apply {
+                    visible = true
+                }
             }else
                 null
 

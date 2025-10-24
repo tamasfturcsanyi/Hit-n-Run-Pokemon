@@ -36,10 +36,10 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
     private val backZ = -13f
 
     private val collisionBodies = listOf(
-        CollisionSphere(this, 8f, Vec3(0f,0f,backZ)),
-        CollisionSphere(this, 8f, Vec3(0f,0f,frontZ)),
-        CollisionSphere(this, 8f, Vec3(0f,0f,0f))
-        )
+        CollisionSphere(this, 8f, Vec3(0f,0f,frontZ) , geometryStorage, materialStorage),
+        CollisionSphere(this, 8f, Vec3(0f,0f,0f), geometryStorage, materialStorage),
+        CollisionSphere(this, 8f, Vec3(0f,0f,backZ),geometryStorage, materialStorage),
+    )
 
     init {
         position.y = 6f
@@ -130,15 +130,13 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
     }
 
     private fun collide(interactors: ArrayList<GameObject>){
-        interactors.filter { (it.getPosition() - this.position).length() < 200f }.filterIsInstance<HasCollisionBody>().filter { h -> h != this }.forEach {
+        interactors.filter { (it.getPosition() - this.getPosition()).length() < 500f }.filterIsInstance<HasCollisionBody>().filter { h -> h != this }.forEach {
             for (body in it.getBodies()){
                 for (ourBody in collisionBodies){
                     if (ourBody.isCollision(body)){
                         val parent = body.parent
                         if(parent is Pokemon ){
-                            val force = Vec3.makeRandom(maxVal = 50f)
-                            force.y = 50f
-                            parent.hit(force)
+                            hitPokemon(parent)
                         }else{
                             velocity *= -1.2f
                         }
@@ -147,6 +145,12 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
                 }
             }
         }
+    }
+
+    private fun hitPokemon(parent: Pokemon) {
+        val force = Vec3.makeRandom(maxVal = 50f)
+        force.y = 50f
+        parent.hit(force)
     }
 
     private fun turnWheels(dt: Float) {
@@ -183,6 +187,8 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
     override fun draw(vararg uniformProviders: UniformProvider) {
         body.draw(*uniformProviders)
         wheels.forEach { it.draw(*uniformProviders) }
+        collisionBodies.forEach { if(it.visible) it.draw(*uniformProviders) }
+
         if(wheelsTurned){
             orbs.forEach { it.draw(*uniformProviders) }
             rotationPointWheel.draw(*uniformProviders)

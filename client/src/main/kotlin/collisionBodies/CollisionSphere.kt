@@ -1,17 +1,26 @@
 package collisionBodies
 
 import GameObject
+import Mesh
+import helpers.GeometryStorage
+import helpers.MaterialStorage
+import vision.gears.webglmath.UniformProvider
 import vision.gears.webglmath.Vec3
 
 class CollisionSphere(
     parent: GameObject,
     val radius: Float,
-    val offset: Vec3 = Vec3.zeros.clone()
+    val offset: Vec3 = Vec3.zeros.clone(),
+    geometryStorage: GeometryStorage? = null,
+    materialStorage: MaterialStorage? = null
 )
-    :GameObject()
+    : GameObject(
+    *if(geometryStorage == null || materialStorage == null)
+        emptyArray<Mesh>()
+    else (geometryStorage.sphereGeometry.map { Mesh(materialStorage.phongMaterial, it) }.toTypedArray()))
 {
     private var ct = 0f
-    var visible = false
+    var visible = !(geometryStorage == null || materialStorage == null)
 
     init {
         position.set(offset)
@@ -41,5 +50,12 @@ class CollisionSphere(
 
     fun tick(dt:Float){
         ct += dt
+    }
+
+
+    override fun draw(vararg uniformProviders: UniformProvider) {
+        if(visible){
+            super.draw(*uniformProviders)
+        }
     }
 }
