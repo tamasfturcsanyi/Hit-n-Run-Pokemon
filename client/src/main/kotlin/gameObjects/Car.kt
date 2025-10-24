@@ -20,10 +20,10 @@ private const val STEERING_SPEED = 0.5f
 
 class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) : GameObject(),HasCollisionBody {
     companion object{
-        const val wheelOffsetX = 7f
-        const val wheelOffsetY = -3f
-        const val wheelOffsetZFront = 14f
-        const val wheelOffsetZBack = -11f
+        const val WHEEL_OFFSET_X = 7f
+        const val WHEEL_OFFSET_Y = -3f
+        const val WHEEL_OFFSET_Z_FRONT = 14f
+        const val WHEEL_OFFSET_Z_BACK = -11f
     }
 
     val material:Material = materialStorage.carMaterial
@@ -31,13 +31,9 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
     val body:GameObject = GameObject(*geometryStorage.carBodyGeometry.map { Mesh(materialStorage.carMaterial, it) }.toTypedArray()).apply { parent = this@Car }
     private val wheelGeometry = geometryStorage.wheelGeometry
     private val sphereGeometry = geometryStorage.sphereGeometry
-    private val sphere = GameObject(*sphereGeometry.map { Mesh(material,it) }.toTypedArray()).apply {
-        parent = this@Car
-        scale.set( 500f,500f,500f)
-    }
 
-    val frontZ = 14f
-    val backZ = -13f
+    private val frontZ = 14f
+    private val backZ = -13f
 
     private val collisionBodies = listOf(
         CollisionSphere(this, 8f, Vec3(0f,0f,backZ)),
@@ -53,27 +49,27 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
     private val wheels:List<GameObject> = arrayListOf(
         GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
             this.parent = body
-            position.set(wheelOffsetX,wheelOffsetY,wheelOffsetZBack,1f)
+            position.set(WHEEL_OFFSET_X,WHEEL_OFFSET_Y,WHEEL_OFFSET_Z_BACK,1f)
         },
         GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
             this.parent = body
-            position.set(wheelOffsetX,wheelOffsetY,wheelOffsetZFront,1f)
+            position.set(WHEEL_OFFSET_X,WHEEL_OFFSET_Y,WHEEL_OFFSET_Z_FRONT,1f)
         },
         GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
             this.parent = body
-            position.set(-wheelOffsetX,wheelOffsetY,wheelOffsetZFront,1f)
+            position.set(-WHEEL_OFFSET_X,WHEEL_OFFSET_Y,WHEEL_OFFSET_Z_FRONT,1f)
             roll = PI.toFloat()
         },
         GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
             this.parent = body
-            position.set(-wheelOffsetX,wheelOffsetY,wheelOffsetZBack,1f)
+            position.set(-WHEEL_OFFSET_X,WHEEL_OFFSET_Y,WHEEL_OFFSET_Z_BACK,1f)
             roll = PI.toFloat()
         }
     )
 
     private val rotationPointWheel = GameObject(*wheelGeometry.map { Mesh(material, it) }.toTypedArray())
 
-    private val orbs:List<GameObject> = List(10) { _ -> GameObject(*sphereGeometry.map { Mesh(material, it) }.toTypedArray()).apply {
+    private val orbs:List<GameObject> = List(10) { _ -> GameObject(*sphereGeometry.map { Mesh(materialStorage.phongMaterial2, it) }.toTypedArray()).apply {
         this.parent = this@Car
     } }
 
@@ -102,7 +98,7 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
             if("RIGHT" in keysPressed){
                 val speed = STEERING_SPEED * if(drivingWheel > 0f) 2f else 1f
                 drivingWheel -= dt * speed
-            }else if(!("SPACE" in keysPressed) && abs(drivingWheel) > 0.01f){
+            }else if("SPACE" !in keysPressed && abs(drivingWheel) > 0.01f){
                 drivingWheel -= min(sign(drivingWheel) * 1f * dt, abs(drivingWheel))
             }
 
@@ -154,11 +150,11 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
     }
 
     private fun turnWheels(dt: Float) {
-        val wheelDiff = (wheelOffsetZFront - wheelOffsetZBack)
+        val wheelDiff = (WHEEL_OFFSET_Z_FRONT - WHEEL_OFFSET_Z_BACK)
         val relativeX = tan(PI.toFloat() / 2 - drivingWheel) * wheelDiff
-        val leftWheelRotation = atan(wheelDiff / (relativeX - wheelOffsetX))
-        val rightWheelRotation = atan(wheelDiff / (relativeX + wheelOffsetX))
-        val rotationPoint = (Vec4(relativeX, 0f, wheelOffsetZBack, 1f) * this@Car.modelMatrix).xyz
+        val leftWheelRotation = atan(wheelDiff / (relativeX - WHEEL_OFFSET_X))
+        val rightWheelRotation = atan(wheelDiff / (relativeX + WHEEL_OFFSET_X))
+        val rotationPoint = (Vec4(relativeX, 0f, WHEEL_OFFSET_Z_BACK, 1f) * this@Car.modelMatrix).xyz
 
         wheels[1].yaw = leftWheelRotation
         wheels[2].yaw = rightWheelRotation
@@ -167,7 +163,7 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
             val i: Float = index + 1f
             val part = i / 10f
             orb.position.x = tan(PI.toFloat() / 2 - drivingWheel) * (wheelDiff * part)
-            orb.position.z = wheelOffsetZFront - wheelDiff * part
+            orb.position.z = WHEEL_OFFSET_Z_FRONT - wheelDiff * part
         }
 
         val t1 = Mat4().translate(-rotationPoint)

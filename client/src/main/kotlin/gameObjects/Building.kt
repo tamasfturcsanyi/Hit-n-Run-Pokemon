@@ -10,7 +10,7 @@ import vision.gears.webglmath.UniformProvider
 import vision.gears.webglmath.Vec3
 import kotlin.math.PI
 
-class Building(position: Vec3,val geometryStorage: GeometryStorage,val materialStorage: MaterialStorage)
+class Building(position: Vec3, geometryStorage: GeometryStorage, private val materialStorage: MaterialStorage)
     : GameObject(*geometryStorage.buildingGeometry.map { Mesh(materialStorage.buildingMaterial, it) }.toTypedArray()),
     HasCollisionBody
 {
@@ -34,8 +34,8 @@ class Building(position: Vec3,val geometryStorage: GeometryStorage,val materialS
 
     init {
 
-        scale.set(Companion.thisScale, thisScale, Companion.thisScale)
-        this.position.y = Companion.thisScale - 0.1f
+        scale.set(thisScale, thisScale, thisScale)
+        this.position.y = thisScale - 0.1f
         this.position.x = position.x
         this.position.z = position.z
         yaw = PI.toFloat()/2 * App.random.nextInt(4)

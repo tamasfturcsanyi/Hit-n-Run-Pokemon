@@ -1,14 +1,12 @@
 import vision.gears.webglmath.Vec3
 import kotlin.math.abs
 import kotlin.math.exp
-import kotlin.math.max
-import kotlin.math.min
 
 const val SPEED = 3f
 
 class PhysicsBody {
     val position = Vec3()
-    val velocity = Vec3()
+    private val velocity = Vec3()
 
     val force = Vec3()
 

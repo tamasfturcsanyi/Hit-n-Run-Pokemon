@@ -29,7 +29,6 @@ enum class CameraModes{
   Free
 }
 
-private const val FOCUS_ADJUSTMENT = 5.5f
 
 class Scene (
     val gl : WebGL2RenderingContext,
@@ -43,33 +42,30 @@ class Scene (
 
   private lateinit var framebuffers: Array<Framebuffer>
 
-  val framebufferCube = FramebufferCube(gl,1,512)
+  private val framebufferCube = FramebufferCube(gl,1,512)
   var frameCount = 0
 
-  val quadGeometry = TexturedQuadGeometry(gl)
-  val flipQuadGeometry = FlipQuadGeometry(gl)
+  private val quadGeometry = TexturedQuadGeometry(gl)
+  private val flipQuadGeometry = FlipQuadGeometry(gl)
 
-  val shaderStorage = ShaderStorage(gl)
-  val materialStorage = MaterialStorage(gl,shaderStorage)
-  val geometryStorage = GeometryStorage(gl)
+  private val shaderStorage = ShaderStorage(gl)
+  private val materialStorage = MaterialStorage(gl,shaderStorage)
+  private val geometryStorage = GeometryStorage(gl)
 
 
-  val postProcRollProgram = Program(gl,shaderStorage.vsQuad,shaderStorage.fsRoll)
-  val postProcRollMaterial = Material(postProcRollProgram)
-  val postProcRollMesh = Mesh(postProcRollMaterial, flipQuadGeometry)
 
-  val horizontMinMaxProgram = Program(gl,shaderStorage.vsQuad,shaderStorage.fsHorizontMinMax)
-  val horizontMaterial = Material(horizontMinMaxProgram)
-  val postProcHorizontMesh = Mesh(horizontMaterial,flipQuadGeometry)
+  private val horizontMinMaxProgram = Program(gl,shaderStorage.vsQuad,shaderStorage.fsHorizontMinMax)
+  private val horizontMaterial = Material(horizontMinMaxProgram)
+  private val postProcHorizontMesh = Mesh(horizontMaterial,flipQuadGeometry)
 
-  val verticalMinMaxProgram = Program(gl,shaderStorage.vsQuad,shaderStorage.fsVerticMinMax)
-  val verticMaterial = Material(verticalMinMaxProgram)
-  val edgeMesh = Mesh(verticMaterial,flipQuadGeometry)
+  private val verticalMinMaxProgram = Program(gl,shaderStorage.vsQuad,shaderStorage.fsVerticMinMax)
+  private val verticMaterial = Material(verticalMinMaxProgram)
+  private val edgeMesh = Mesh(verticMaterial,flipQuadGeometry)
 
-  val showMesh = Mesh(Material(Program(gl, shaderStorage.vsQuad, shaderStorage.fsShow)), flipQuadGeometry)
+  private val showMesh = Mesh(Material(Program(gl, shaderStorage.vsQuad, shaderStorage.fsShow)), flipQuadGeometry)
 
-  val backgroundProgram = Program(gl, shaderStorage.vsQuad, shaderStorage.fsBackground)
-  val backgroundMaterial = Material(backgroundProgram)
+  private val backgroundProgram = Program(gl, shaderStorage.vsQuad, shaderStorage.fsBackground)
+  private val backgroundMaterial = Material(backgroundProgram)
   private val prefix = "media/skybox/clouds1/"
   val skyCubeTexture = TextureCube(gl,
      "${prefix}clouds1_east.bmp","${prefix}clouds1_west.bmp",
@@ -83,23 +79,23 @@ class Scene (
 
 
 
-  val texturedProgram = Program(gl,shaderStorage.vsTrafo,shaderStorage.fs2DTextured)
-  val texturedMaterial = Material(texturedProgram).apply {
+  private val texturedProgram = Program(gl,shaderStorage.vsTrafo,shaderStorage.fs2DTextured)
+  private val texturedMaterial = Material(texturedProgram).apply {
     this["colorTexture"]?.set(Texture2D(gl,"media/steeringWheel.png"))
   }
 
-  val envmappedProgram = Program(gl,shaderStorage. vsTransform, shaderStorage.fsEnvmapped)
-  val envmappedMaterial = Material(envmappedProgram).apply {
+  private val envmappedProgram = Program(gl,shaderStorage. vsTransform, shaderStorage.fsEnvmapped)
+  private val envmappedMaterial = Material(envmappedProgram).apply {
     this["kr"]?.set(Vec3(0.33f, 0.33f, 0.2f))
     this["environment"]?.set(framebufferCube.targets[0])
   }
 
-  val blurProgram = Program(gl,shaderStorage.vsQuad,shaderStorage.fsBlur)
-  val blurMesh = Mesh(Material(blurProgram), flipQuadGeometry)
+  private val blurProgram = Program(gl,shaderStorage.vsQuad,shaderStorage.fsBlur)
+  private val blurMesh = Mesh(Material(blurProgram), flipQuadGeometry)
 
-  val lightPos = Vec4(-1.0f, 1.0f, 0.5f, 0.0f)
+  private val lightPos = Vec4(-1.0f, 1.0f, 0.5f, 0.0f)
 
-  val gameObjects = ArrayList<GameObject>()
+  private val gameObjects = ArrayList<GameObject>()
   private val car = Car(geometryStorage, materialStorage).apply {
     move = autoMotion
   }
@@ -178,24 +174,24 @@ class Scene (
     gameObjects += blue
   }
 
-  val lights = Array<Light>(1) { Light(it) }
+  private val lights = Array<Light>(1) { Light(it) }
   init{
     lights[0].position.set(lightPos.normalize())
     lights[0].powerDensity.set(5.0f, 5.0f, 5.0f)
   }
 
   val camera = PerspectiveCamera()
-  val hudCamera = OrthoCamera()
-  val confusedCamera = PerspectiveCamera()  
-  var focalDistance = 15f
+  private val hudCamera = OrthoCamera()
+  private val confusedCamera = PerspectiveCamera()
+  private var focalDistance = 15f
 
 
 
-  val timeAtFirstFrame = Date().getTime()
-  var timeAtLastFrame =  timeAtFirstFrame
+  private val timeAtFirstFrame = Date().getTime()
+  private var timeAtLastFrame =  timeAtFirstFrame
 
-  var currentMode = RenderModes.NORMAL
-  var currentCameraMode = CameraModes.Helicopter
+  private var currentMode = RenderModes.NORMAL
+  private var currentCameraMode = CameraModes.Helicopter
 
   init{
     gl.enable(GL.DEPTH_TEST)
@@ -210,8 +206,6 @@ class Scene (
     postProcFramebuffer = Framebuffer(gl,1,canvas.width,canvas.height)
 
     horizontalMinMaxFramebuffer = Framebuffer(gl, 2, canvas.width,canvas.height)
-    postProcRollMaterial["rawTexture"]?.set(postProcFramebuffer.targets[0] )
-    horizontMaterial["rawTexture"]?.set(postProcFramebuffer.targets[0] )
 
     verticMaterial["minP"]?.set(horizontalMinMaxFramebuffer.targets[0])
     verticMaterial["maxP"]?.set(horizontalMinMaxFramebuffer.targets[1])
@@ -233,25 +227,11 @@ class Scene (
     resizeSteeringWheel()
   }
 
-  val clockPos = Vec4(-8f,4f,0f,0f)
 
-  val circlerPos = clockPos
+  private val selfieOffset = Vec3(Vec3(0f, 10f, 50f))
 
-  val selfieOffset = Vec3(Vec3(0f, 10f, 50f))
+  private val hoodOffset = Vec3(Vec3(0f, 5f, 12f))
 
-  val hoodOffset = Vec3(Vec3(0f, 5f, 12f))
-
-
-  private fun animateBluePoke(delta: Float) {
-    val bluePoke = blue
-//    if(currentMode == RenderModes.FOCUS){
-//      bluePoke.position.set(camera.position + camera.ahead * (focalDistance + FOCUS_ADJUSTMENT))
-//      return
-//    }
-    clockPos.set(clockPos * Mat4().rotate(delta, Vec3(0f, 1f, 0f)))
-    circlerPos.set( clockPos)
-    bluePoke.position.set(circlerPos)
-  }
 
   private fun preRender(gl: WebGL2RenderingContext, keysPressed: Set<String>){
     val timeAtThisFrame = Date().getTime()
@@ -334,16 +314,8 @@ class Scene (
 
   }
 
-  fun roll(gl: WebGL2RenderingContext){
-    postProcFramebuffer.bind(gl)
 
-    normal(gl,postProcFramebuffer)
-
-    defaultFramebuffer.bind(gl)
-    postProcRollMesh.draw()
-  }
-
-  fun motionBlur(gl: WebGL2RenderingContext, currentCamera: PerspectiveCamera = camera){
+  private fun motionBlur(gl: WebGL2RenderingContext, currentCamera: PerspectiveCamera = camera){
     framebuffers[0].bind(gl)
     normal(gl,framebuffers[0], currentCamera)
     gl.disable(GL.DEPTH_TEST)

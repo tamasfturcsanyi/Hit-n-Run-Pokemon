@@ -11,11 +11,9 @@ import helpers.MaterialStorage
 import helpers.ObjectMaker
 import helpers.ShaderStorage
 import vision.gears.webglmath.UniformProvider
-import vision.gears.webglmath.Vec2
 import vision.gears.webglmath.Vec3
 
 const val TREE_CHANCE = 0.2f
-const val POKEMON_CHANCE = 1f
 
 class CityBlock(val gl: WebGL2RenderingContext,geometryStorage: GeometryStorage,shaderStorage: ShaderStorage,materialStorage: MaterialStorage, border:Boolean = false) : GameObject(),HasCollisionBody {
 
@@ -79,18 +77,5 @@ class CityBlock(val gl: WebGL2RenderingContext,geometryStorage: GeometryStorage,
 
     override fun getBodies(): List<CollisionSphere> {
         return children.filterIsInstance<HasCollisionBody>().map { it.getBodies() }.flatten()
-    }
-
-    private fun updateCollisionSpheres(size: Int, spheres:List<CollisionSphere>) {
-        for(i in 0 until size*size) {
-            val x = i % size
-            val z = i / size
-            val off = thisScale/size
-            if((x == 0 || x == size-1) || (z == 0 || z == size-1)){
-                spheres[i].apply {
-                    position.set(off + x * off * 2f,-off, off + z * off * 2f)
-                }
-            }
-        }
     }
 }

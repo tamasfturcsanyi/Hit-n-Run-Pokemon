@@ -6,11 +6,11 @@ import Texture2D
 import WebGL2RenderingContext
 import vision.gears.webglmath.Vec3
 
-class MaterialStorage(val gl: WebGL2RenderingContext,val shaderStorage: ShaderStorage) {
+class MaterialStorage(val gl: WebGL2RenderingContext,shaderStorage: ShaderStorage) {
 
-    val texturedPhongProgram = Program(gl,shaderStorage.vsTransform,shaderStorage.fsTexturedPhong)
+    private val texturedPhongProgram = Program(gl,shaderStorage.vsTransform,shaderStorage.fsTexturedPhong)
 
-    val phongProgram = Program(gl, shaderStorage.vsTransform,shaderStorage. fsPhong)
+    private val phongProgram = Program(gl, shaderStorage.vsTransform,shaderStorage. fsPhong)
     val phongMaterial by lazy {
         Material(phongProgram).apply {
         this["kd"]?.set(Vec3(0.6f, 0.2f, 0.1f))
