@@ -18,6 +18,9 @@ Ha áthajtunk rajtuk, meghalnak. A játék számon tartja, hányat találtunk el
 
 - **M:**
     - Váltás shaderek között. Számokkal lehet váltani
+  
+- **K:**
+  - Kirajzolja a tengelyt és a sugarat, ami körül forog az autó
 
 - **Nyilak:**
     - Fel: gáz
