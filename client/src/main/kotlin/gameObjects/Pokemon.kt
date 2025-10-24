@@ -8,6 +8,7 @@ import WebGL2RenderingContext
 import collisionBodies.CollisionSphere
 import collisionBodies.HasCollisionBody
 import helpers.MaterialStorage
+import outOfBounds
 import vision.gears.webglmath.Mat4
 import vision.gears.webglmath.Vec3
 import kotlin.math.PI
@@ -30,7 +31,8 @@ class Pokemon(gl: WebGL2RenderingContext, materialStorage: MaterialStorage, offs
 
         var nDied = 0
 
-        const val SPEED = 3f
+        const val SPEED = 30f
+        const val SIMULATION_SPEED = 3f
     }
 
     val physicsBody = PhysicsBody()
@@ -56,12 +58,17 @@ class Pokemon(gl: WebGL2RenderingContext, materialStorage: MaterialStorage, offs
             if(!flying){
                 position += dir * SPEED * dt
                 position.y = (round(sin(t*10f) * 10f ))/10f + 1f
+                if(position.outOfBounds()){
+                    dir *= -1f
+                    yaw += PI.toFloat()
+                }
+
                 return true
             }
             physicsBody.applyGravity()
             println(physicsBody.force.x)
 
-            physicsBody.move(dt * SPEED)
+            physicsBody.move(dt * SIMULATION_SPEED)
             position.set(physicsBody.position)
 
             return position.y > -10f
