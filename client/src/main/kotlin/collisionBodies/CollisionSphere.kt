@@ -29,7 +29,7 @@ class CollisionSphere(
     }
 
     fun isCollision(otherBody: CollisionSphere): Boolean {
-        if( ct < 0.1f){
+        if( ct < 0.3f){
             return false
         }
 

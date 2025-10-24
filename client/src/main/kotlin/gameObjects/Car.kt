@@ -139,7 +139,7 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
                         if(parent is Pokemon ){
                             hitPokemon(parent)
                         }else{
-                            velocity *= -1.2f
+                            velocity *= -1.1f
                         }
                         return
                     }
