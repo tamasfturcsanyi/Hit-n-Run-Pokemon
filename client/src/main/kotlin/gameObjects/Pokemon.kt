@@ -31,9 +31,10 @@ class Pokemon(gl: WebGL2RenderingContext, materialStorage: MaterialStorage, offs
 
         var nDied = 0
 
-        const val SPEED = 30f
         const val SIMULATION_SPEED = 3f
     }
+
+    var speed = 10f
 
     val physicsBody = PhysicsBody()
     var flying = false
@@ -56,7 +57,7 @@ class Pokemon(gl: WebGL2RenderingContext, materialStorage: MaterialStorage, offs
             spawn: ArrayList<GameObject>
         ): Boolean {
             if(!flying){
-                position += dir * SPEED * dt
+                position += dir * speed * dt
                 position.y = (round(sin(t*10f) * 10f ))/10f + 1f
                 if(getPosition().outOfBounds()){
                     dir *= -1f

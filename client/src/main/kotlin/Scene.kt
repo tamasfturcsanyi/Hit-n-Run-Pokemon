@@ -417,7 +417,7 @@ class Scene (
 
     body {
       font-family: 'Press Start 2P', monospace;
-      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      background: linear-gradient(135deg, #5c1a1a, #b32d2d);
       margin: 0;
       padding: 0;
       color: #f8f8f8;
@@ -427,25 +427,26 @@ class Scene (
     .polygon-bg {
       position: fixed;
       inset: 0;
-      background: 
-        polygon(0 0, 100% 0, 100% 30%, 0 60%) #203864,
-        linear-gradient(135deg, #243b6b, #1a2d55);
+      background:
+        polygon(0 0, 100% 0, 100% 30%, 0 60%) #732020,
+        linear-gradient(135deg, #661a1a, #3d0e0e);
       background-blend-mode: multiply;
     }
 
     .container {
       max-width: 800px;
-      background: rgba(30, 30, 40, 0.8);
+      background: rgba(40, 20, 20, 0.8);
       margin: 60px auto;
       padding: 40px;
       border-radius: 12px;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
-      border: 2px solid #66ccff;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+      border: 2px solid #ff6666;
+      position: relative;
     }
 
     h1 {
       text-align: center;
-      color: #66ccff;
+      color: #ff6666;
       margin-bottom: 32px;
       font-size: 1rem;
       letter-spacing: 1px;
@@ -459,7 +460,7 @@ class Scene (
 
     .control {
       background: rgba(255, 255, 255, 0.05);
-      border-left: 4px solid #66ccff;
+      border-left: 4px solid #ff6666;
       padding: 16px 20px;
       margin-bottom: 18px;
       border-radius: 4px;
@@ -469,7 +470,7 @@ class Scene (
       display: inline-block;
       padding: 6px 10px;
       border-radius: 6px;
-      background: linear-gradient(145deg, #66ccff, #3388cc);
+      background: linear-gradient(145deg, #ff6666, #cc3333);
       color: #000;
       font-weight: bold;
       font-size: 0.7rem;
@@ -499,12 +500,11 @@ class Scene (
     footer {
       text-align: center;
       margin-top: 32px;
-      color: #99ccff;
+      color: #ff9999;
       font-size: 0.6rem;
       opacity: 0.8;
     }
 
-    /* optional: low-poly vibe with triangle borders */
     .container::before {
       content: '';
       position: absolute;
@@ -558,7 +558,6 @@ class Scene (
 
     <div class="control">
       <h2>Free Camera Mode</h2>
-      <p class="note">(like the free camera from Lab 5)</p>
       <ul>
         <li><span class="key">W</span> / <span class="key">A</span> / <span class="key">S</span> / <span class="key">D</span>: move camera forward / left / back / right</li>
         <li><span class="key">E</span> / <span class="key">Q</span>: move camera up / down</li>
@@ -571,6 +570,7 @@ class Scene (
   <footer>Hit &amp; Run: Pokémon — Controls</footer>
 </body>
 </html>
+
 
   """.trimIndent()
 
@@ -598,7 +598,7 @@ class Scene (
   }
 
   private fun changeCameraModes(keysPressed: Set<String>) {
-    var html = """<font color="white", size="32"><p>Cameras:</p>"""
+    var html = """<font color="white", size="64"><p>Cameras:</p>"""
 
     val red = """ style="color: red;" """
 
@@ -615,7 +615,7 @@ class Scene (
   }
 
   private fun changeRenderModes(keysPressed: Set<String>) {
-    var html = """<font color="white", size="32"><p>Shaders:</p>"""
+    var html = """<font color="white", size="64"><p>Shaders:</p>"""
 
     val red = """ style="color: red;" """
 

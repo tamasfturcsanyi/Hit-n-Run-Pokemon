@@ -30,7 +30,12 @@ class CityBlock(val gl: WebGL2RenderingContext,geometryStorage: GeometryStorage,
         ): Boolean {
             if(!spawned){
                 spawned = true
-                spawn += Pokemon(gl,materialStorage,Vec3(47f,0f,47f)).apply { parent = gameObject }
+                val x = 47f * if(App.random.nextBoolean()) -1f else 1f
+                val z = 47f * if(App.random.nextBoolean()) -1f else 1f
+                spawn += Pokemon(gl,materialStorage,Vec3(x,0f,z)).apply {
+                    parent = gameObject
+                    speed += App.random.nextFloat()*30f
+                }
             }
 
             return true
