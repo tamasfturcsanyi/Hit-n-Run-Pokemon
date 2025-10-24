@@ -406,87 +406,123 @@ class Scene (
   }
 
   private val helpHTML = """
- <!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Hit &amp; Run: Pokémon — Controls</title>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
-      line-height: 1.6;
+      font-family: 'Press Start 2P', monospace;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
       margin: 0;
       padding: 0;
-      background: linear-gradient(135deg, #1e3c72, #2a5298);
-      color: #111;
+      color: #f8f8f8;
+      text-shadow: 1px 1px #000;
+    }
+
+    .polygon-bg {
+      position: fixed;
+      inset: 0;
+      background: 
+        polygon(0 0, 100% 0, 100% 30%, 0 60%) #203864,
+        linear-gradient(135deg, #243b6b, #1a2d55);
+      background-blend-mode: multiply;
     }
 
     .container {
       max-width: 800px;
-      background: #fff;
-      margin: 40px auto;
+      background: rgba(30, 30, 40, 0.8);
+      margin: 60px auto;
       padding: 40px;
-      border-radius: 16px;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2);
+      border-radius: 12px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+      border: 2px solid #66ccff;
     }
 
     h1 {
       text-align: center;
-      color: #2a5298;
-      margin-bottom: 24px;
-      letter-spacing: 0.5px;
+      color: #66ccff;
+      margin-bottom: 32px;
+      font-size: 1rem;
+      letter-spacing: 1px;
     }
 
     h2 {
-      color: #1e3c72;
-      margin-bottom: 4px;
+      color: #ffcc00;
+      margin: 8px 0;
+      font-size: 0.8rem;
     }
 
     .control {
-      background: #f8f9fb;
-      border-left: 4px solid #2a5298;
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 4px solid #66ccff;
       padding: 16px 20px;
-      margin-bottom: 16px;
-      border-radius: 8px;
+      margin-bottom: 18px;
+      border-radius: 4px;
     }
 
     .key {
       display: inline-block;
-      padding: 4px 8px;
-      border-radius: 4px;
-      background: #2a5298;
-      color: #fff;
-      font-family: monospace;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: linear-gradient(145deg, #66ccff, #3388cc);
+      color: #000;
       font-weight: bold;
-      font-size: 0.95rem;
+      font-size: 0.7rem;
       margin-right: 6px;
-      box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+      box-shadow: 2px 2px #000;
+      text-shadow: none;
     }
 
     ul {
       margin: 8px 0 0 1.25rem;
       padding: 0;
+      list-style-type: none;
     }
 
     li {
-      margin: 4px 0;
+      margin: 6px 0;
+      font-size: 0.7rem;
+      color: #e0e0e0;
     }
 
     .note {
-      color: #333;
-      font-size: 0.95rem;
+      color: #ccc;
+      font-size: 0.65rem;
+      margin-top: 4px;
     }
 
     footer {
       text-align: center;
       margin-top: 32px;
-      color: #eee;
-      font-size: 0.9rem;
+      color: #99ccff;
+      font-size: 0.6rem;
+      opacity: 0.8;
+    }
+
+    /* optional: low-poly vibe with triangle borders */
+    .container::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 10px,
+        rgba(255,255,255,0.05) 10px,
+        rgba(255,255,255,0.05) 20px
+      );
+      z-index: -1;
     }
   </style>
 </head>
 <body>
+  <div class="polygon-bg"></div>
+
   <div class="container">
     <h1>Controls</h1>
 
@@ -535,7 +571,6 @@ class Scene (
   <footer>Hit &amp; Run: Pokémon — Controls</footer>
 </body>
 </html>
-
 
   """.trimIndent()
 
