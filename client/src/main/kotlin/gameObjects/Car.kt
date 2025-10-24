@@ -36,9 +36,9 @@ class  Car(geometryStorage: GeometryStorage, materialStorage: MaterialStorage) :
     private val backZ = -13f
 
     private val collisionBodies = listOf(
-        CollisionSphere(this, 8f, Vec3(0f,0f,frontZ) , geometryStorage, materialStorage),
-        CollisionSphere(this, 8f, Vec3(0f,0f,0f), geometryStorage, materialStorage),
-        CollisionSphere(this, 8f, Vec3(0f,0f,backZ),geometryStorage, materialStorage),
+        CollisionSphere(this, 8f, Vec3(0f,0f,frontZ)),
+        CollisionSphere(this, 8f, Vec3(0f,0f,0f)),
+        CollisionSphere(this, 8f, Vec3(0f,0f,backZ)),
     )
 
     init {
