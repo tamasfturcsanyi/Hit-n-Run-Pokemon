@@ -412,109 +412,114 @@ class Scene (
   }
 
   private val titleHTML = """
-    <!doctype html>
-    <html lang="en">
-    <head>
-      <meta charset="utf-8" />
-      <meta name="viewport" content="width=device-width,initial-scale=1" />
-      <title>Hit &amp; Run: Pokémon — Title Screen</title>
-      <style>
-        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+   <!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hit &amp; Run: Pokémon — Title Screen</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 
-        body {
-          margin: 0;
-          height: 100vh;
-          font-family: 'Press Start 2P', monospace;
-          color: #fff;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-direction: column;
-          background: radial-gradient(circle at center, #b32d2d 0%, #5c1a1a 80%);
-          overflow: hidden;
-        }
+    body {
+      margin: 0;
+      height: 100vh;
+      font-family: 'Press Start 2P', monospace;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at center, #b32d2d 0%, #5c1a1a 80%);
+      overflow: hidden;
+      text-align: center;
+    }
 
-        /* Low-poly red background */
-        .lowpoly {
-          position: absolute;
-          inset: 0;
-          background: 
-            linear-gradient(135deg, #7a1c1c 25%, transparent 25%) -25px 0,
-            linear-gradient(225deg, #7a1c1c 25%, transparent 25%) -25px 0,
-            linear-gradient(315deg, #7a1c1c 25%, transparent 25%),
-            linear-gradient(45deg, #7a1c1c 25%, transparent 25%);
-          background-size: 50px 50px;
-          background-color: #5c1a1a;
-          opacity: 0.25;
-          animation: moveBG 10s linear infinite;
-          z-index: 0;
-        }
+    /* Low-poly animated red background */
+    .lowpoly {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, #7a1c1c 25%, transparent 25%) -25px 0,
+        linear-gradient(225deg, #7a1c1c 25%, transparent 25%) -25px 0,
+        linear-gradient(315deg, #7a1c1c 25%, transparent 25%),
+        linear-gradient(45deg, #7a1c1c 25%, transparent 25%);
+      background-size: 100px 100px;
+      background-color: #5c1a1a;
+      opacity: 0.25;
+      animation: moveBG 15s linear infinite;
+      z-index: 0;
+    }
 
-        @keyframes moveBG {
-          from { background-position: 0 0, 0 0, 0 0, 0 0; }
-          to { background-position: 50px 50px, 50px 50px, 50px 50px, 50px 50px; }
-        }
+    @keyframes moveBG {
+      from { background-position: 0 0, 0 0, 0 0, 0 0; }
+      to { background-position: 100px 100px, 100px 100px, 100px 100px, 100px 100px; }
+    }
 
-        h1 {
-          font-size: 1.4rem;
-          color: #ff5555;
-          text-shadow: 2px 2px #000;
-          letter-spacing: 2px;
-          z-index: 1;
-          animation: glow 2s ease-in-out infinite alternate;
-        }
+    h1 {
+      font-size: 2.4rem;
+      color: #ff4444;
+      text-shadow: 4px 4px #000;
+      letter-spacing: 4px;
+      z-index: 1;
+      animation: glow 2s ease-in-out infinite alternate;
+      margin-bottom: 20px;
+    }
 
-        @keyframes glow {
-          from { text-shadow: 0 0 5px #ff3333, 0 0 15px #ff5555, 0 0 25px #ff7777; }
-          to { text-shadow: 0 0 10px #ff9999, 0 0 20px #ff6666, 0 0 30px #ff3333; }
-        }
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #ff3333, 0 0 25px #ff5555, 0 0 40px #ff7777; }
+      to { text-shadow: 0 0 20px #ff9999, 0 0 40px #ff6666, 0 0 60px #ff3333; }
+    }
 
-        .subtitle {
-          color: #ffcc99;
-          font-size: 0.6rem;
-          text-shadow: 1px 1px #000;
-          margin-top: 12px;
-          z-index: 1;
-          opacity: 0.9;
-        }
+    .subtitle {
+      color: #ffcc99;
+      font-size: 1rem;
+      text-shadow: 2px 2px #000;
+      margin-top: 10px;
+      z-index: 1;
+      opacity: 0.9;
+    }
 
-        .hint {
-          font-size: 0.55rem;
-          color: #fff;
-          text-shadow: 1px 1px #000;
-          margin-top: 40px;
-          z-index: 1;
-          animation: blink 1.2s infinite alternate;
-        }
+    .hint {
+      font-size: 0.9rem;
+      color: #fff;
+      text-shadow: 2px 2px #000;
+      margin-top: 60px;
+      z-index: 1;
+      animation: blink 1.2s infinite alternate;
+      line-height: 2;
+    }
 
-        @keyframes blink {
-          from { opacity: 0.3; }
-          to { opacity: 1; }
-        }
+    @keyframes blink {
+      from { opacity: 0.3; }
+      to { opacity: 1; }
+    }
 
-        .key {
-          display: inline-block;
-          background: linear-gradient(145deg, #ff6666, #cc3333);
-          color: #000;
-          border-radius: 6px;
-          padding: 4px 8px;
-          margin: 0 4px;
-          box-shadow: 2px 2px #000;
-          text-shadow: none;
-        }
-      </style>
-    </head>
-    <body>
-      <div class="lowpoly"></div>
-      <h1>Hit &amp; Run: Pokémon</h1>
-      <div class="subtitle">by Turcsányi Tamás</div>
+    .key {
+      display: inline-block;
+      background: linear-gradient(145deg, #ff6666, #cc3333);
+      color: #000;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 0 6px;
+      box-shadow: 3px 3px #000;
+      text-shadow: none;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="lowpoly"></div>
 
-      <div class="hint">
-        Press <span class="key">↑</span><span class="key">↓</span><span class="key">←</span><span class="key">→</span> to start<br>
-        Press <span class="key">H</span> for more information
-      </div>
-    </body>
-    </html>
+  <h1>Hit &amp; Run: Pokémon</h1>
+  <div class="subtitle">by Turcsányi Tamás</div>
+
+  <div class="hint">
+    Press <span class="key">↑</span><span class="key">↓</span><span class="key">←</span><span class="key">→</span> to start<br>
+    Press <span class="key">H</span> for more information
+  </div>
+</body>
+</html>
 
   """.trimIndent()
 
