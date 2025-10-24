@@ -32,7 +32,7 @@ object ObjectMaker {
     }
 
     fun makeInfinitePane(gl: WebGL2RenderingContext, shaderStorage: ShaderStorage): GameObject {
-        val paneTexture2D = Texture2D(gl,"media/square_city_road.jpg")
+        val paneTexture2D = Texture2D(gl,"media/cross.png")
         val paneProgram = Program(gl,shaderStorage.vsPane,shaderStorage.fsTextured)
         val paneMaterial = Material(paneProgram).apply {
             this["colorTexture"]?.set( paneTexture2D )
