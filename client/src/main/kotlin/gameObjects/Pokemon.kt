@@ -26,6 +26,10 @@ class Pokemon(gl: WebGL2RenderingContext, materialStorage: MaterialStorage, offs
             )
         }
 
+        var count = 0
+
+        var nDied = 0
+
         const val SPEED = 3f
     }
 
@@ -35,6 +39,7 @@ class Pokemon(gl: WebGL2RenderingContext, materialStorage: MaterialStorage, offs
     val sphere = CollisionSphere(this,5f)
 
     init {
+        ++count
         yaw = PI.toFloat()/2 *  App.random.nextInt(4)
     }
 
@@ -56,7 +61,7 @@ class Pokemon(gl: WebGL2RenderingContext, materialStorage: MaterialStorage, offs
             physicsBody.applyGravity()
             println(physicsBody.force.x)
 
-            physicsBody.move(dt)
+            physicsBody.move(dt * SPEED)
             position.set(physicsBody.position)
 
             return position.y > -10f
@@ -74,6 +79,7 @@ class Pokemon(gl: WebGL2RenderingContext, materialStorage: MaterialStorage, offs
             return
         }
 
+        ++nDied
         physicsBody.position.set(position)
         flying = true
         pitch = PI.toFloat()

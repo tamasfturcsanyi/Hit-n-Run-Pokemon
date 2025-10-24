@@ -110,7 +110,6 @@ class Scene (
     },
   )
   private val helicopter = Helicopter(car)
-  private val blue = Pokemon(gl,materialStorage)
   private val steeringWheel = GameObject(Mesh(texturedMaterial, TexturedQuadGeometry(gl)))
 
 
@@ -170,8 +169,6 @@ class Scene (
         )
       }
     }
-
-    gameObjects += blue
   }
 
   private val lights = Array<Light>(1) { Light(it) }
@@ -263,6 +260,7 @@ class Scene (
         camera.lookAt(car.position)
       }
       CameraModes.Hood->{
+        hoodOffset.z = 12 + max(car.velocity/30f,0f)
         val actualOffset = (hoodOffset.xyz1 * Mat4().rotate(car.yaw, Vec3(0f,1f,0f))).xyz
         camera.position.set(car.position + actualOffset)
         camera.lookAt((Vec3(0f,0f,100000f).xyz1 * Mat4().rotate(car.yaw, Vec3(0f,1f,0f))).xyz)
@@ -388,8 +386,11 @@ class Scene (
       currentCameraMode = CameraModes.Free
     }
 
-    overlay.innerHTML = """<font color="red", size="16">Shader${currentMode.ordinal + 1}: ${currentMode.name}
-                           Camera${currentCameraMode.ordinal + RenderModes.entries.size + 1}: ${currentCameraMode.name}  </font>""".trimMargin()
+    //overlay.innerHTML = """<font color="red", size="16">Shader${currentMode.ordinal + 1}: ${currentMode.name}
+                           //Camera${currentCameraMode.ordinal + RenderModes.entries.size + 1}: ${currentCameraMode.name}  </font>""".trimMargin()
+
+    overlay.innerHTML = """<font color="red", size="16">${Pokemon.nDied}/${Pokemon.count}"""
+
 
     preRender(gl,keysPressed)
     when(currentMode){

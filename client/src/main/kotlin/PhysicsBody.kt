@@ -2,7 +2,6 @@ import vision.gears.webglmath.Vec3
 import kotlin.math.abs
 import kotlin.math.exp
 
-const val SPEED = 3f
 
 class PhysicsBody {
     val position = Vec3()
@@ -18,13 +17,13 @@ class PhysicsBody {
 
     fun move (dt : Float){
 
-        momentum += force * dt * SPEED+ impulse
+        momentum += force * dt + impulse
         velocity.set(momentum * invMass)
 
-        position += velocity * dt *SPEED
+        position += velocity * dt
 
 
-        momentum *= exp(-dt * SPEED * dragC * invMass)
+        momentum *= exp(-dt * dragC * invMass)
         if(abs(momentum.length()) < 0.001f){
             momentum.set(0f,0f,0f)
         }
